@@ -1,0 +1,108 @@
+<div class="app-layout">
+
+    @if (mostrarSidebar) {
+        <aside class="sidebar">
+
+            <!-- MARCA -->
+            <div class="sidebar-brand">
+                <app-icono nombre="marca" />
+                <span>FloraLab</span>
+            </div>
+
+            <!-- MENÚ SEGÚN ROL -->
+            <nav class="sidebar-nav">
+
+                <!-- ========== CLIENTE ========== -->
+                @if (esCliente) {
+                    <a routerLink="/tienda"
+                       routerLinkActive="activo"
+                       [routerLinkActiveOptions]="{ exact: true }">
+                        <app-icono nombre="tienda" />
+                        <span>Productos</span>
+                    </a>
+
+                    <a routerLink="/cliente/compras" routerLinkActive="activo">
+                        <app-icono nombre="carrito" />
+                        <span>Compras</span>
+                    </a>
+
+                    <a routerLink="/tienda/servicios" routerLinkActive="activo">
+                        <app-icono nombre="servicios" />
+                        <span>Servicios</span>
+                    </a>
+
+                    <a routerLink="/cliente/solicitudes" routerLinkActive="activo">
+                        <app-icono nombre="solicitudes" />
+                        <span>Solicitudes</span>
+                    </a>
+                }
+
+                               <!-- ========== ADMINISTRADOR ========== -->
+                @if (esAdministrador) {
+                    <a routerLink="/admin/productos" routerLinkActive="activo">
+                        <app-icono nombre="hoja" />
+                        <span>Productos</span>
+                    </a>
+
+                    <a routerLink="/admin/usuarios" routerLinkActive="activo">
+                        <app-icono nombre="usuarios" />
+                        <span>Usuarios</span>
+                    </a>
+
+                    <a routerLink="/admin/servicios" routerLinkActive="activo">
+                        <app-icono nombre="servicios" />
+                        <span>Servicios</span>
+                    </a>
+
+                    <a routerLink="/admin/compras" routerLinkActive="activo">
+                        <app-icono nombre="carrito" />
+                        <span>Compras</span>
+                    </a>
+
+                    <a routerLink="/admin/solicitudes" routerLinkActive="activo">
+                        <app-icono nombre="solicitudes" />
+                        <span>Solicitudes</span>
+                    </a>
+                }
+
+                <!-- ========== TRABAJADOR ========== -->
+                @if (esTrabajador) {
+                    <a routerLink="/trabajador/solicitudes" routerLinkActive="activo">
+                        <app-icono nombre="solicitudes" />
+                        <span>Solicitudes</span>
+                    </a>
+
+                    <a routerLink="/trabajador/compras" routerLinkActive="activo">
+                        <app-icono nombre="carrito" />
+                        <span>Compras</span>
+                    </a>
+                }
+
+                <!-- PERFIL (todos los roles) -->
+                <a routerLink="/perfil"
+                   routerLinkActive="activo"
+                   [routerLinkActiveOptions]="{ exact: true }">
+                    <app-icono nombre="perfil" />
+                    <span>Mi Perfil</span>
+                </a>
+
+            </nav>
+
+            <!-- PIE -->
+            <div class="sidebar-foot">
+                <button type="button"
+                        class="boton-cerrar-sesion"
+                        (click)="cerrarSesion()">
+                    <app-icono nombre="salir" />
+                    <span>Cerrar sesión</span>
+                </button>
+            </div>
+
+        </aside>
+    }
+
+    <main class="main-content" [class.sin-sidebar]="!mostrarSidebar">
+        <router-outlet></router-outlet>
+    </main>
+
+</div>

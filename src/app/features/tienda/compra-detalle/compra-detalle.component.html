@@ -1,0 +1,441 @@
+
+<section class="detalle-compra-page">
+
+  <!-- ENCABEZADO -->
+  <header class="detalle-header">
+
+    <div class="header-texto">
+      <h1>Detalles de la compra</h1>
+
+      <p>
+        Información de los productos, la entrega y el importe de la compra.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-volver"
+      (click)="volverACompras()">
+
+      <svg viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+
+        <path d="M19 12H5"/>
+        <path d="m12 19-7-7 7-7"/>
+
+      </svg>
+
+      Volver a compras
+    </button>
+
+  </header>
+
+  @if (cargando) {
+
+    <div class="estado-pagina">
+      <div class="spinner"></div>
+      <p>Cargando detalles de la compra...</p>
+    </div>
+
+  } @else if (error) {
+
+    <div class="estado-pagina estado-error">
+
+      <h3>No pudimos cargar la compra</h3>
+      <p>{{ error }}</p>
+
+      <button
+        type="button"
+        class="btn-reintentar"
+        (click)="reintentar()">
+        Intentar nuevamente
+      </button>
+
+      <button
+        type="button"
+        class="btn-secundario"
+        (click)="volverACompras()">
+        Volver a compras
+      </button>
+
+    </div>
+
+  } @else if (compra) {
+
+    <!-- TARJETAS INFORMATIVAS -->
+    <section class="resumen-superior">
+
+      <!-- FECHA -->
+      <article class="resumen-card">
+
+        <div class="resumen-titulo">
+
+          <svg viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2">
+
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+
+          </svg>
+
+          <span>Fecha de compra</span>
+
+        </div>
+
+        <strong>
+          {{ formatearFecha(compra.fecha_gestion) }}
+        </strong>
+
+      </article>
+
+      <!-- UNIDADES -->
+      <article class="resumen-card">
+
+        <div class="resumen-titulo">
+
+          <svg viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2">
+
+            <path d="M4 19h16M6 16V9h4v7M14 16V5h4v11"/>
+            <path d="M3 21h18"/>
+
+          </svg>
+
+          <span>Unidades compradas</span>
+
+        </div>
+
+        <strong>
+          {{ totalUnidades }} unidades
+        </strong>
+
+      </article>
+
+      <!-- ESTADO -->
+      <article class="resumen-card">
+
+        <div class="resumen-titulo">
+
+          <svg viewBox="0 0 24 24"
+               fill="currentColor">
+
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 7v6" stroke="white"
+                  stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="16" r="1" fill="white"/>
+
+          </svg>
+
+          <span>Estado de la compra</span>
+
+        </div>
+
+        <span [class]="claseEstado(compra.estado)">
+          {{ etiquetaEstado(compra.estado) }}
+        </span>
+
+      </article>
+
+    </section>
+
+    <!-- PRODUCTOS COMPRADOS -->
+    <section class="productos-bloque">
+
+      <div class="bloque-encabezado">
+
+        <div class="titulo-bloque">
+
+          <svg viewBox="0 0 24 24"
+               fill="currentColor">
+
+            <path d="M20.8 3.2C13.6 3.5 5.1 5.1 4 12.1c-.4 2.8 1.3 4.8 3.6 5.2 2.9.5 5.8-1.6 7.3-4.5 1.2-2.5 1.5-5.5 5.9-9.6Z"/>
+            <path d="M3 22c2-6 6-10 12-13"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.5"/>
+
+          </svg>
+
+          <h2>Productos comprados</h2>
+
+        </div>
+
+        <span class="contador-productos">
+          {{ cantidadProductos }}
+          {{ cantidadProductos === 1 ? 'producto' : 'productos' }}
+        </span>
+
+      </div>
+
+      @if (detalles.length > 0) {
+
+        <div class="tabla-contenedor">
+
+          <table class="tabla-productos">
+
+            <thead>
+              <tr>
+                <th>PRODUCTO</th>
+                <th>PRECIO UNITARIO</th>
+                <th>CANTIDAD</th>
+                <th>SUBTOTAL</th>
+                <th>ACCIONES</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (detalle of detalles; track detalle.id_producto) {
+
+                <tr>
+
+                  <!-- PRODUCTO -->
+                  <td class="celda-producto">
+
+                    @if (imagenProducto(detalle.producto?.imagen); as imagen) {
+
+                      <img
+                        class="imagen-producto"
+                        [src]="imagen"
+                        [alt]="detalle.producto?.nombre || 'Producto'"
+                        loading="lazy">
+
+                    } @else {
+
+                      <div class="imagen-placeholder">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="currentColor">
+
+                          <path d="M12 21c-1-5-4-8-8-10 5 0 8 2 9 6 1-5 4-8 8-10-1 5-3 8-8 10v3Z"/>
+                          <path d="M11 21V12" fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"/>
+
+                        </svg>
+
+                      </div>
+
+                    }
+
+                    <div class="producto-info">
+
+                      <strong>
+                        {{ detalle.producto?.nombre || 'Producto no disponible' }}
+                      </strong>
+
+                      <span>
+                        {{ nombreTipo(detalle.producto?.tipo) }}
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  <!-- PRECIO -->
+                  <td class="celda-centrada">
+                    {{ formatoMoneda(precioUnitario(detalle)) }}
+                  </td>
+
+                  <!-- CANTIDAD -->
+                  <td class="celda-centrada cantidad">
+                    × {{ detalle.cantidad }}
+                  </td>
+
+                  <!-- SUBTOTAL -->
+                  <td class="celda-centrada subtotal">
+                    {{ formatoMoneda(subtotal(detalle)) }}
+                  </td>
+
+                  <!-- ACCIONES -->
+                  <td class="celda-acciones">
+
+                    <button
+                      type="button"
+                      class="btn-ver-producto"
+                      [disabled]="!detalle.id_producto"
+                      (click)="abrirProducto(detalle.id_producto)">
+
+                      <svg viewBox="0 0 24 24"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2"
+                           stroke-linecap="round"
+                           stroke-linejoin="round">
+
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+
+                      </svg>
+
+                      Ver
+
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      } @else {
+
+        <div class="sin-productos">
+          No hay productos registrados en esta compra.
+        </div>
+
+      }
+
+      <!-- ENTREGA A DOMICILIO -->
+      @if (tieneEntrega) {
+
+        <section class="entrega-panel">
+
+          <div class="entrega-titulo">
+
+            <svg viewBox="0 0 24 24"
+                 fill="currentColor">
+
+              <path d="M3 5h12v12H3z"/>
+              <path d="M15 9h4l3 4v4h-7z"/>
+              <circle cx="7" cy="19" r="2"/>
+              <circle cx="18" cy="19" r="2"/>
+
+            </svg>
+
+            <h3>Entrega a domicilio</h3>
+
+            <span [class]="claseEstado(solicitudEntrega?.estado)">
+              {{ estadoEntrega }}
+            </span>
+
+          </div>
+
+          <div class="entrega-grid">
+
+            <!-- COLUMNA IZQUIERDA -->
+            <div class="entrega-columna">
+
+              <div class="dato-entrega">
+                <span>Recibe</span>
+                <strong>{{ nombreDestinatario }}</strong>
+              </div>
+
+              <div class="dato-entrega">
+                <span>Teléfono</span>
+                <strong>{{ telefonoDestinatario }}</strong>
+              </div>
+
+              <div class="dato-entrega">
+                <span>Dirección</span>
+                <strong>{{ direccionEntrega }}</strong>
+              </div>
+
+              <div class="dato-entrega">
+                <span class="dato-con-icono">
+
+                  <svg viewBox="0 0 24 24"
+                       fill="none"
+                       stroke="currentColor"
+                       stroke-width="2">
+
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M16 3v4M8 3v4M3 10h18"/>
+
+                  </svg>
+
+                  Fecha programada
+
+                </span>
+
+                <strong>{{ fechaProgramada }}</strong>
+              </div>
+
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="entrega-columna">
+
+              <div class="dato-entrega">
+                <span>CI</span>
+                <strong>{{ ciDestinatario }}</strong>
+              </div>
+
+              <div class="dato-entrega">
+                <span>Municipio</span>
+                <strong>{{ municipio }}</strong>
+              </div>
+
+              <div class="dato-entrega">
+                <span class="dato-con-icono">
+
+                  <svg viewBox="0 0 24 24"
+                       fill="none"
+                       stroke="currentColor"
+                       stroke-width="2">
+
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M16 3v4M8 3v4M3 10h18"/>
+
+                  </svg>
+
+                  Fecha de gestión
+
+                </span>
+
+                <strong>
+                  {{ formatearFecha(compra.fecha_gestion) }}
+                </strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      }
+
+      <!-- RESUMEN ECONÓMICO -->
+      <div class="resumen-economico">
+
+        <div class="linea-total">
+
+          <span>Productos</span>
+
+          <strong>
+            {{ formatoMoneda(totalProductos()) }}
+          </strong>
+
+        </div>
+
+        <div class="linea-total linea-final">
+
+          <span>Total de la compra</span>
+
+          <strong>
+            {{ formatoMoneda(totalCompra) }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  }
+
+</section>

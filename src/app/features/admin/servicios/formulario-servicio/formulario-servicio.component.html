@@ -1,0 +1,155 @@
+<div class="pagina">
+    <div class="cabecera">
+        <div class="titulo-grupo">
+            <h1>{{ titulo }}</h1>
+            <p class="subtitulo">{{ subtitulo }}</p>
+        </div>
+
+        <a routerLink="/admin/servicios" class="btn btn-secundario">
+            ← Volver
+        </a>
+    </div>
+
+    @if (cargando) {
+        <div class="estado-carga">
+            <div class="spinner"></div>
+            <p>Cargando servicio...</p>
+        </div>
+    } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="formulario-card">
+            <div class="seccion">
+                <div class="seccion-titulo">
+                    <span class="icono-seccion">🌿</span>
+                    <h2>Información del servicio</h2>
+                </div>
+
+                <div class="campos">
+                    <div class="campo">
+                        <label for="tipo">
+                            <span class="label-icono">🏷️</span>
+                            Tipo <span class="requerido">*</span>
+                        </label>
+                        <select
+                            id="tipo"
+                            formControlName="tipo"
+                            class="input"
+                            [class.invalido]="esInvalido('tipo')"
+                        >
+                            @for (t of tipos; track t.valor) {
+                                <option [value]="t.valor">{{ t.etiqueta }}</option>
+                            }
+                        </select>
+                        @if (esInvalido('tipo')) {
+                            <span class="error-msg">{{ mensajeError('tipo') }}</span>
+                        }
+                    </div>
+
+                    <div class="campo">
+                        <label for="nombre">
+                            <span class="label-icono">📝</span>
+                            Nombre <span class="requerido">*</span>
+                        </label>
+                        <input
+                            id="nombre"
+                            type="text"
+                            formControlName="nombre"
+                            class="input"
+                            placeholder="Ej: Poda de árboles frutales"
+                            [class.invalido]="esInvalido('nombre')"
+                            maxlength="150"
+                        />
+                        @if (esInvalido('nombre')) {
+                            <span class="error-msg">{{ mensajeError('nombre') }}</span>
+                        }
+                    </div>
+
+                    <div class="campo">
+                        <label for="costo">
+                            <span class="label-icono">💰</span>
+                            Costo <span class="requerido">*</span>
+                        </label>
+                        <input
+                            id="costo"
+                            type="number"
+                            formControlName="costo"
+                            class="input"
+                            placeholder="0.00"
+                            min="0"
+                            step="0.01"
+                            [class.invalido]="esInvalido('costo')"
+                        />
+                        @if (esInvalido('costo')) {
+                            <span class="error-msg">{{ mensajeError('costo') }}</span>
+                        }
+                    </div>
+
+                    <div class="campo campo-completo">
+                        <label for="descripcion">
+                            <span class="label-icono">📄</span>
+                            Descripción
+                        </label>
+                        <textarea
+                            id="descripcion"
+                            formControlName="descripcion"
+                            class="input textarea"
+                            placeholder="Describe el servicio, duración aproximada, qué incluye..."
+                            rows="4"
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seccion disponibilidad">
+                <div class="disponibilidad-contenido">
+                    <div class="disponibilidad-texto">
+                        <span class="icono-disp">🟢</span>
+                        <div>
+                            <strong>Disponibilidad</strong>
+                            <p>Controla si el servicio está visible para los clientes.</p>
+                        </div>
+                    </div>
+
+                    <div class="toggle-grupo">
+                        <span class="toggle-label" [class.activo]="form.value.activo">
+                            {{ form.value.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                        <label class="switch">
+                            <input type="checkbox" formControlName="activo" />
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            @if (error) {
+                <div class="alerta-error">
+                    {{ error }}
+                </div>
+            }
+
+            <div class="acciones-form">
+                <button
+                    type="button"
+                    class="btn btn-secundario"
+                    (click)="cancelar()"
+                    [disabled]="enviando"
+                >
+                    ✕ Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-primario"
+                    [disabled]="enviando || form.invalid"
+                >
+                    @if (enviando) {
+                        <span class="spinner-btn"></span>
+                        Guardando...
+                    } @else {
+                        💾 {{ textoBoton }}
+                    }
+                </button>
+            </div>
+        </form>
+    }
+</div>

@@ -1,0 +1,334 @@
+<section class="catalogo-page">
+
+    <!-- ENCABEZADO -->
+    <header class="catalogo-header">
+        <div class="header-left">
+            <h1>Productos</h1>
+            @if (usuarioActual; as usuario) {
+                <p class="bienvenida">
+                    Bienvenido, {{ usuario.nombre }} {{ usuario.apellidos }}
+                </p>
+            }
+        </div>
+
+        <div class="header-right">
+            @if (esCliente) {
+                <button
+                    type="button"
+                    class="boton-carrito"
+                    (click)="abrirCarrito()"
+                    aria-label="Abrir carrito"
+                    title="Mi carrito">
+                    <app-icono class="carrito-icono" nombre="carrito" />
+                    <span class="carrito-contador">{{ cantidadTotal }}</span>
+                </button>
+            }
+        </div>
+    </header>
+
+    <!-- FILTROS + BUSCADOR -->
+    <div class="barra-filtros">
+        <div class="filtros">
+            <button
+                type="button"
+                [class.activo]="categoriaSeleccionada === 'todos'"
+                (click)="seleccionarCategoria('todos')">
+                Todos
+            </button>
+            <button
+                type="button"
+                [class.activo]="categoriaSeleccionada === 'planta'"
+                (click)="seleccionarCategoria('planta')">
+                <app-icono nombre="planta" />
+                Plantas
+            </button>
+            <button
+                type="button"
+                [class.activo]="categoriaSeleccionada === 'accesorio'"
+                (click)="seleccionarCategoria('accesorio')">
+                <app-icono nombre="accesorio" />
+                Accesorios
+            </button>
+        </div>
+
+        <div class="buscador">
+            <input
+                type="text"
+                placeholder="Buscar producto..."
+                [(ngModel)]="textoBusqueda"
+                (input)="buscarProducto()"
+                aria-label="Buscar productos">
+            <app-icono class="icono-buscar" nombre="buscar" />
+        </div>
+    </div>
+
+    @if (mensajeCompra) {
+        <div class="mensaje-compra">
+            <span>✓</span>
+            {{ mensajeCompra }}
+        </div>
+    }
+
+    @if (cargando) {
+        <div class="estado">
+            <div class="spinner"></div>
+            <p>Cargando productos...</p>
+        </div>
+    } @else if (error) {
+        <div class="estado estado-error">
+            <h3>No pudimos cargar los productos</h3>
+            <p>{{ error }}</p>
+            <button type="button" class="boton-reintentar" (click)="reintentarCarga()">
+                Intentar nuevamente
+            </button>
+        </div>
+    } @else if (productosFiltrados.length === 0) {
+        <div class="estado">
+            <h3>No encontramos productos</h3>
+            <p>Prueba cambiando la categoría o el término de búsqueda.</p>
+        </div>
+    } @else {
+        <div class="productos-grid">
+            @for (producto of productosFiltrados; track producto.id_producto) {
+                <article class="producto-card">
+
+                    <div class="producto-imagen">
+                        <a [routerLink]="['/tienda/producto', producto.id_producto]">
+                            @if (obtenerImagen(producto); as imagen) {
+                                <img [src]="imagen" [alt]="limpiarNombre(producto.nombre)" loading="lazy">
+                            } @else {
+                                <div class="imagen-placeholder">
+                                    <app-icono [nombre]="producto.tipo === 'planta' ? 'planta' : 'accesorio'" />
+                                </div>
+                            }
+                        </a>
+
+                        <span class="badge-categoria">
+                            {{ producto.tipo === 'planta' ? 'Planta' : 'Accesorio' }}
+                        </span>
+                    </div>
+
+                    <div class="producto-info">
+                        <h3>{{ limpiarNombre(producto.nombre) }}</h3>
+                        <p class="descripcion">
+                            {{ producto.descripcion || 'Producto de nuestra colección.' }}
+                        </p>
+
+                        <div class="producto-pie">
+                            <span class="precio">
+                                ${{ formatearPrecio(producto.precio) }}
+                            </span>
+
+                            <div class="acciones">
+                                <a class="btn-ver"
+                                   [routerLink]="['/tienda/producto', producto.id_producto]">
+                                    <app-icono nombre="ojo" />
+                                    Ver
+                                </a>
+
+                                @if (esCliente) {
+                                    <button
+                                        type="button"
+                                        class="btn-seleccionar"
+                                        [class.seleccionado]="estaSeleccionado(producto.id_producto)"
+                                        (click)="seleccionarProducto(producto)">
+                                        {{ estaSeleccionado(producto.id_producto) ? '✓ Seleccionado' : '+ Seleccionar' }}
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<!-- ===================== CARRITO LATERAL ===================== -->
+@if (carritoAbierto && esCliente) {
+
+    <!-- Fondo oscuro: NO cierra el carrito al tocarlo. Solo se cierra con "Volver". -->
+    <div class="carrito-fondo"></div>
+
+    <aside class="carrito-panel" role="dialog" aria-modal="true" aria-label="Mi carrito">
+
+        <header class="carrito-header">
+            <button type="button" class="carrito-volver" (click)="cerrarCarrito()">
+                ← Volver
+            </button>
+            <h2>Mi carrito</h2>
+            <span class="carrito-spacer"></span>
+        </header>
+
+        <div class="carrito-cuerpo">
+
+            @if (carrito.length === 0) {
+                <div class="carrito-vacio">
+                    <app-icono nombre="carrito" />
+                    <h3>Tu carrito está vacío</h3>
+                    <p>Selecciona productos para comenzar.</p>
+                </div>
+            } @else {
+
+                @for (item of carrito; track item.id) {
+                    <article class="carrito-item">
+                        <div class="carrito-fila">
+                            <strong class="carrito-nombre">{{ limpiarNombre(item.nombre) }}</strong>
+                            <button type="button" class="carrito-quitar"
+                                    aria-label="Quitar producto"
+                                    (click)="quitarProducto(item.id)">×</button>
+                        </div>
+
+                        <div class="carrito-fila carrito-detalle">
+                            <span class="carrito-unitario">
+                                ${{ formatearPrecio(item.precio) }} c/u
+                            </span>
+
+                            <div class="control-cantidad">
+                                <button type="button" (click)="disminuirCantidad(item)">−</button>
+                                <input type="number"
+                                       min="1" max="99"
+                                       [ngModel]="item.cantidad"
+                                       (ngModelChange)="cambiarCantidad(item.id, $event)">
+                                <button type="button" (click)="aumentarCantidad(item)">+</button>
+                            </div>
+
+                            <strong class="carrito-subtotal">
+                                ${{ formatearPrecio(item.precio * item.cantidad) }}
+                            </strong>
+                        </div>
+                    </article>
+                }
+
+                <!-- ========== ENTREGA A DOMICILIO ========== -->
+                <section class="entrega-seccion">
+                    <label class="entrega-check">
+                        <input
+                            type="checkbox"
+                            [(ngModel)]="entregaActiva"
+                            (change)="cambiarEntrega()">
+                        <span>¿Deseas servicio de entrega a domicilio?</span>
+                    </label>
+
+                    @if (entregaActiva) {
+                        <div class="formulario-entrega">
+
+                            <div class="campo-entrega">
+                                <label for="fechaEntrega">Fecha de entrega (lunes a sábado)</label>
+                                <input
+                                    id="fechaEntrega"
+                                    type="date"
+                                    [min]="obtenerFechaMinima()"
+                                    [(ngModel)]="fechaEntrega"
+                                    (change)="guardarDatosEntrega()">
+                            </div>
+
+                            <div class="campo-entrega">
+                                <label for="municipioEntrega">Municipio / zona</label>
+                                <select
+                                    id="municipioEntrega"
+                                    [(ngModel)]="idServicioEntrega"
+                                    (change)="cambiarEntrega()">
+                                    <option value="">Seleccione municipio</option>
+                                    @for (servicio of serviciosEntrega; track servicio.id_servicio) {
+                                        <option [value]="servicio.id_servicio">
+                                            {{ servicio.nombre }} · ${{ formatearPrecio(servicio.costo) }}
+                                        </option>
+                                    }
+                                </select>
+                                @if (cargandoServicios) {
+                                    <small>Cargando zonas...</small>
+                                }
+                            </div>
+
+                            <div class="campo-entrega">
+                                <label for="destinatario">Quién recibe</label>
+                                <input
+                                    id="destinatario"
+                                    type="text"
+                                    maxlength="60"
+                                    placeholder="Nombre y apellidos"
+                                    [(ngModel)]="destinatario"
+                                    (input)="guardarDatosEntrega()">
+                            </div>
+
+                            <div class="entrega-dos">
+                                <div class="campo-entrega">
+                                    <label for="ciDestinatario">Carné de identidad</label>
+                                    <input
+                                        id="ciDestinatario"
+                                        type="text"
+                                        inputmode="numeric"
+                                        maxlength="11"
+                                        placeholder="11 dígitos"
+                                        [value]="ciDestinatario"
+                                        (input)="restringirNumeros($event, 'ci')">
+                                </div>
+
+                                <div class="campo-entrega">
+                                    <label for="telefonoDestinatario">Teléfono</label>
+                                    <input
+                                        id="telefonoDestinatario"
+                                        type="text"
+                                        inputmode="numeric"
+                                        maxlength="8"
+                                        placeholder="8 dígitos"
+                                        [value]="telefonoDestinatario"
+                                        (input)="restringirNumeros($event, 'telefono')">
+                                </div>
+                            </div>
+
+                            <div class="campo-entrega">
+                                <label for="direccionEntrega">Dirección de entrega</label>
+                                <input
+                                    id="direccionEntrega"
+                                    type="text"
+                                    maxlength="255"
+                                    placeholder="Calle, número, entre calles..."
+                                    [(ngModel)]="direccionEntrega"
+                                    (input)="guardarDatosEntrega()">
+                            </div>
+                        </div>
+                    }
+                </section>
+            }
+
+            @if (errorCarrito) {
+                <div class="error-carrito">{{ errorCarrito }}</div>
+            }
+        </div>
+
+        <footer class="carrito-pie">
+            <div class="carrito-linea">
+                <span>Productos</span>
+                <strong>${{ formatearPrecio(subtotal) }}</strong>
+            </div>
+
+            @if (entregaActiva) {
+                <div class="carrito-linea">
+                    <span>Entrega a domicilio</span>
+                    <strong>${{ formatearPrecio(costoEntrega) }}</strong>
+                </div>
+            }
+
+            <div class="carrito-total">
+                <span>Total</span>
+                <strong>${{ formatearPrecio(totalCompra) }}</strong>
+            </div>
+
+            <button type="button"
+                    class="boton-comprar"
+                    [disabled]="carrito.length === 0 || comprando"
+                    (click)="prepararCompra()">
+                {{ comprando ? 'Registrando compra...' : 'Comprar' }}
+            </button>
+
+            <button type="button"
+                    class="boton-vaciar"
+                    [disabled]="carrito.length === 0 || comprando"
+                    (click)="vaciarCarrito()">
+                Vaciar carrito
+            </button>
+        </footer>
+    </aside>
+}

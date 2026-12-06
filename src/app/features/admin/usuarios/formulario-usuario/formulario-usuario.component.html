@@ -1,0 +1,320 @@
+
+<section class="form-page">
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <div>
+            <h1>{{ editando() ? 'Editar usuario' : 'Nuevo Usuario' }}</h1>
+            <p class="subtitulo">
+                {{ editando()
+                    ? 'Modifica los datos de la cuenta seleccionada.'
+                    : 'Registra un administrador, trabajador o cliente del vivero.' }}
+            </p>
+        </div>
+
+        <a class="btn-volver" routerLink="/admin/usuarios">
+            <app-icono nombre="volver" />
+            Volver
+        </a>
+    </header>
+
+    @if (cargando()) {
+
+        <div class="estado">
+            <div class="spinner"></div>
+            <p>Cargando usuario...</p>
+        </div>
+
+    } @else {
+
+        <form (ngSubmit)="guardar()" novalidate autocomplete="off">
+
+            <div class="tarjeta">
+
+                <div class="tarjeta-encabezado">
+                    <app-icono nombre="usuario" />
+                    <h2>Información del usuario</h2>
+                </div>
+
+                @if (error()) {
+                    <div class="aviso" role="alert">
+                        {{ error() }}
+                    </div>
+                }
+
+                <div class="contenido">
+
+                    <!-- ROL -->
+                    <div class="fila">
+                        <label for="rol">
+                            <app-icono nombre="etiqueta" />
+                            Rol <em>*</em>
+                        </label>
+
+                        <select
+                            id="rol"
+                            name="rol"
+                            [(ngModel)]="form.rol"
+                            [disabled]="editando()">
+
+                            <option value="cliente">Cliente</option>
+                            <option value="trabajador">Trabajador</option>
+                            <option value="administrador">Administrador</option>
+                        </select>
+                    </div>
+
+                    <!-- NOMBRE -->
+                    <div class="fila">
+                        <label for="nombre">
+                            <app-icono nombre="usuario" />
+                            Nombre <em>*</em>
+                        </label>
+
+                        <input
+                            id="nombre"
+                            name="nombre"
+                            type="text"
+                            maxlength="60"
+                            autocomplete="off"
+                            placeholder="Introduce el nombre"
+                            [(ngModel)]="form.nombre">
+                    </div>
+
+                    <!-- APELLIDOS -->
+                    <div class="fila">
+                        <label for="apellidos">
+                            <app-icono nombre="usuario" />
+                            Apellidos <em>*</em>
+                        </label>
+
+                        <input
+                            id="apellidos"
+                            name="apellidos"
+                            type="text"
+                            maxlength="100"
+                            autocomplete="off"
+                            placeholder="Introduce los apellidos"
+                            [(ngModel)]="form.apellidos">
+                    </div>
+
+                    <!-- TELÉFONO -->
+                    <div class="fila">
+                        <label for="telefono">
+                            <app-icono nombre="telefono" />
+                            Teléfono
+                        </label>
+
+                        <input
+                            id="telefono"
+                            name="telefono"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="8"
+                            placeholder="Número de teléfono"
+                            autocomplete="off"
+                            [value]="form.telefono"
+                            (input)="soloNumeros($event, 'telefono')">
+                    </div>
+
+                    <!-- USUARIO -->
+                    <div class="fila">
+                        <label for="usuario">
+                            <app-icono nombre="perfil" />
+                            Nombre de usuario <em>*</em>
+                        </label>
+
+                        <input
+                            id="usuario"
+                            name="usuario"
+                            type="text"
+                            maxlength="50"
+                            autocomplete="off"
+                            placeholder="Introduce el nombre de usuario"
+                            [(ngModel)]="form.usuario">
+                    </div>
+
+                    <!-- CONTRASEÑA -->
+                    <div class="fila">
+                        <label for="contrasena">
+                            <app-icono nombre="candado" />
+                            Contraseña
+
+                            @if (!editando()) {
+                                <em>*</em>
+                            }
+                        </label>
+
+                        <div class="con-ojo">
+                            <input
+                                id="contrasena"
+                                name="contrasena"
+                                maxlength="15"
+                                autocomplete="new-password"
+                                [type]="verContrasena() ? 'text' : 'password'"
+                                [placeholder]="editando() ? 'Dejar en blanco para conservar la actual' : 'Introduce una contraseña'"
+                                [(ngModel)]="form.contrasena">
+
+                            <button
+                                type="button"
+                                class="ojo"
+                                [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                                (click)="alternarContrasena()">
+
+                                <app-icono [nombre]="verContrasena() ? 'ojocerrado' : 'ojo'" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CONFIRMAR CONTRASEÑA -->
+                    <div class="fila">
+                        <label for="confirmar">
+                            <app-icono nombre="candado" />
+                            Confirmar contraseña
+
+                            @if (!editando()) {
+                                <em>*</em>
+                            }
+                        </label>
+
+                        <div class="con-ojo">
+                            <input
+                                id="confirmar"
+                                name="confirmar"
+                                maxlength="15"
+                                autocomplete="new-password"
+                                [type]="verConfirmar() ? 'text' : 'password'"
+                                placeholder="Repite la contraseña"
+                                [(ngModel)]="form.confirmar">
+
+                            <button
+                                type="button"
+                                class="ojo"
+                                [attr.aria-label]="verConfirmar() ? 'Ocultar confirmación' : 'Mostrar confirmación'"
+                                (click)="alternarConfirmar()">
+
+                                <app-icono [nombre]="verConfirmar() ? 'ojocerrado' : 'ojo'" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CAMPOS DE CLIENTE -->
+                    @if (form.rol === 'cliente') {
+
+                        <div class="separador-campos">
+                            <span>Información del cliente</span>
+                        </div>
+
+                        <div class="fila">
+                            <label for="ci">
+                                <app-icono nombre="tarjeta" />
+                                Carné de identidad (CI)
+                            </label>
+
+                            <input
+                                id="ci"
+                                name="ci"
+                                type="text"
+                                inputmode="numeric"
+                                maxlength="11"
+                                placeholder="11 dígitos"
+                                autocomplete="off"
+                                [value]="form.ci"
+                                (input)="soloNumeros($event, 'ci')">
+                        </div>
+
+                        <div class="fila">
+                            <label for="direccion">
+                                <app-icono nombre="ubicacion" />
+                                Dirección
+                            </label>
+
+                            <input
+                                id="direccion"
+                                name="direccion"
+                                type="text"
+                                maxlength="255"
+                                placeholder="Dirección de residencia"
+                                autocomplete="off"
+                                [(ngModel)]="form.direccion">
+                        </div>
+                    }
+
+                    <!-- CAMPOS DE TRABAJADOR -->
+                    @if (form.rol === 'trabajador') {
+
+                        <div class="separador-campos">
+                            <span>Información laboral</span>
+                        </div>
+
+                        <div class="fila">
+                            <label for="especialidad">
+                                <app-icono nombre="servicios" />
+                                Especialidad <em>*</em>
+                            </label>
+
+                            <select
+                                id="especialidad"
+                                name="especialidad"
+                                [(ngModel)]="form.especialidad">
+
+                                <option value="">Selecciona una especialidad</option>
+
+                                @for (e of especialidades; track e.valor) {
+                                    <option [value]="e.valor">
+                                        {{ e.texto }}
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="fila">
+                            <label for="salario">
+                                <app-icono nombre="dinero" />
+                                Salario mensual
+                            </label>
+
+                            <input
+                                id="salario"
+                                name="salario"
+                                type="text"
+                                inputmode="decimal"
+                                placeholder="Introduce el salario"
+                                autocomplete="off"
+                                [(ngModel)]="form.salario_mensual">
+                        </div>
+                    }
+
+                </div>
+
+                <p class="nota-obligatorios">
+                    <em>*</em> Los campos marcados son obligatorios.
+                </p>
+
+            </div>
+
+            <!-- BOTONES -->
+            <div class="acciones">
+
+                <a class="btn-cancelar" routerLink="/admin/usuarios">
+                    <app-icono nombre="cerrar" />
+                    Cancelar
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn-guardar"
+                    [disabled]="guardando()">
+
+                    <app-icono nombre="guardar" />
+
+                    {{ guardando()
+                        ? 'Guardando…'
+                        : (editando() ? 'Guardar cambios' : 'Crear usuario') }}
+                </button>
+
+            </div>
+
+        </form>
+    }
+
+</section>

@@ -1,0 +1,298 @@
+
+<section class="admin-page">
+  <header class="admin-header">
+    <div class="header-left">
+      <h1>Gestión de servicios</h1>
+      <p class="subtitulo">Administra el catálogo de servicios del vivero.</p>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <app-icono nombre="mas" />
+      Nuevo servicio
+    </button>
+  </header>
+
+  @if (mensaje()) {
+    <div class="aviso aviso-ok">
+      <span>{{ mensaje() }}</span>
+    </div>
+  }
+
+  @if (errorAccion()) {
+    <div class="aviso aviso-error">
+      <span>{{ errorAccion() }}</span>
+    </div>
+  }
+
+  <div class="controles-filtros">
+    <div class="filtros-tipo">
+      <button
+        type="button"
+        [class.activo]="tipoSeleccionado() === ''"
+        (click)="seleccionarTipo('')">
+        Todos
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="tipoSeleccionado() === 'poda'"
+        (click)="seleccionarTipo('poda')">
+        Poda
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="tipoSeleccionado() === 'mantenimiento'"
+        (click)="seleccionarTipo('mantenimiento')">
+        Mantenimiento
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="tipoSeleccionado() === 'siembra'"
+        (click)="seleccionarTipo('siembra')">
+        Siembra
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="tipoSeleccionado() === 'diseno'"
+        (click)="seleccionarTipo('diseno')">
+        Diseño
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="tipoSeleccionado() === 'entrega'"
+        (click)="seleccionarTipo('entrega')">
+        Entrega
+      </button>
+    </div>
+
+    <form class="buscador" (submit)="buscar($event)">
+      <input
+        type="text"
+        placeholder="Buscar servicio..."
+        [value]="textoBusqueda()"
+        (input)="escribirBusqueda($event)"
+      />
+
+      <button type="submit" aria-label="Buscar">
+        <app-icono nombre="buscar" />
+      </button>
+    </form>
+  </div>
+
+  <section class="tabla-bloque">
+    @if (cargando()) {
+      <div class="estado-tabla">
+        <span class="spinner"></span>
+        <p>Cargando servicios...</p>
+      </div>
+    } @else if (error()) {
+      <div class="estado-tabla estado-error">
+        <p>{{ error() }}</p>
+
+        <button
+          type="button"
+          class="btn-reintentar"
+          (click)="cargarServicios()">
+          Reintentar
+        </button>
+      </div>
+    } @else if (visibles().length === 0) {
+      <div class="estado-tabla">
+        <div class="vacio-icono">—</div>
+
+        @if (textoBusqueda().trim() || tipoSeleccionado()) {
+          <h3>No se encontraron servicios</h3>
+          <p>No hay servicios que coincidan con los filtros aplicados.</p>
+
+          <button
+            type="button"
+            class="btn-reintentar"
+            (click)="limpiarFiltros()">
+            Limpiar filtros
+          </button>
+        } @else {
+          <h3>No hay servicios registrados</h3>
+          <p>Cuando registres servicios aparecerán en esta sección.</p>
+        }
+      </div>
+    } @else {
+      <div class="tabla-contenedor">
+        <table class="tabla-servicios">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Costo</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (servicio of serviciosPaginados(); track servicio.id_servicio) {
+              <tr>
+                <td class="nombre">
+                  {{ nombreSinSeed(servicio.nombre) }}
+                </td>
+
+                <td
+                  class="descripcion"
+                  [title]="servicio.descripcion || 'Sin descripción'">
+                  {{ descripcionCorta(servicio.descripcion) }}
+                </td>
+
+                <td class="precio">
+                  {{ formatearCosto(servicio.costo) }}
+                </td>
+
+                <td>
+                  <span
+                    class="tag"
+                    [class.tag-poda]="normalizarTipo(servicio.tipo) === 'poda'"
+                    [class.tag-mantenimiento]="normalizarTipo(servicio.tipo) === 'mantenimiento'"
+                    [class.tag-siembra]="normalizarTipo(servicio.tipo) === 'siembra'"
+                    [class.tag-diseno]="normalizarTipo(servicio.tipo) === 'diseno'"
+                    [class.tag-entrega]="normalizarTipo(servicio.tipo) === 'entrega'">
+                    {{ etiquetaTipo(servicio.tipo) }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="estado-control">
+                    <span
+                      class="estado-texto"
+                      [class.estado-activo]="servicio.activo"
+                      [class.estado-inactivo]="!servicio.activo">
+                      {{ servicio.activo ? "Activo" : "Inactivo" }}
+                    </span>
+
+                    <button
+                      type="button"
+                      class="interruptor"
+                      role="switch"
+                      [class.encendido]="servicio.activo"
+                      [attr.aria-checked]="servicio.activo"
+                      [attr.aria-label]="'Cambiar estado de ' + nombreSinSeed(servicio.nombre)"
+                      [disabled]="estaProcesando(servicio.id_servicio)"
+                      (click)="alternarEstado(servicio)">
+                      <span></span>
+                    </button>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="acciones">
+                    <button
+                      type="button"
+                      class="btn-icono btn-editar"
+                      title="Editar servicio"
+                      aria-label="Editar servicio"
+                      (click)="abrirEditar(servicio)">
+                      <app-icono nombre="editar" />
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-icono btn-eliminar"
+                      title="Eliminar servicio"
+                      aria-label="Eliminar servicio"
+                      (click)="pedirEliminar(servicio)">
+                      <app-icono nombre="papelera" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (visibles().length > serviciosPorPagina) {
+        <footer class="tabla-pie">
+          <span class="rango-texto">
+            Mostrando
+            {{ rangoDesde() }}–{{ rangoHasta() }} de
+            {{ visibles().length }} servicios
+          </span>
+
+          <div class="paginacion">
+            <button
+              type="button"
+              class="btn-pagina"
+              [disabled]="paginaActual() === 1"
+              (click)="paginaAnterior()"
+              aria-label="Página anterior">
+              ‹
+            </button>
+
+            <span class="btn-pagina pagina-actual">
+              {{ paginaActual() }}
+            </span>
+
+            <button
+              type="button"
+              class="btn-pagina"
+              [disabled]="paginaActual() === totalPaginas()"
+              (click)="paginaSiguiente()"
+              aria-label="Página siguiente">
+              ›
+            </button>
+          </div>
+        </footer>
+      }
+    }
+  </section>
+</section>
+
+@if (servicioAEliminar(); as eliminar) {
+  <div class="modal-overlay" (click)="cancelarEliminar()">
+    <section
+      class="modal-confirmacion"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-eliminar"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-icono">
+        <app-icono nombre="papelera" />
+      </div>
+
+      <h2 id="titulo-eliminar">Eliminar servicio</h2>
+
+      <p>
+        ¿Estás seguro de que deseas eliminar
+        <strong>{{ nombreSinSeed(eliminar.nombre) }}</strong>?
+        Esta acción no se puede deshacer.
+      </p>
+
+      @if (errorEliminar()) {
+        <div class="modal-error">
+          {{ errorEliminar() }}
+        </div>
+      }
+
+      <div class="modal-acciones">
+        <button
+          type="button"
+          class="btn-cancelar"
+          [disabled]="eliminando()"
+          (click)="cancelarEliminar()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-confirmar"
+          [disabled]="eliminando()"
+          (click)="confirmarEliminar()">
+          {{ eliminando() ? "Eliminando..." : "Eliminar" }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

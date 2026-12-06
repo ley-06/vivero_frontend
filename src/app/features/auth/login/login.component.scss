@@ -1,0 +1,516 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #123d2e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* =====================================
+   DISTRIBUCIÓN GENERAL
+===================================== */
+
+.pagina-login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #f5f8f6;
+}
+
+/* =====================================
+   PANEL IZQUIERDO
+===================================== */
+
+.panel-izquierdo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 45px 57px 30px;
+  overflow: hidden;
+  color: white;
+
+  background: linear-gradient(
+    145deg,
+    #004b34 0%,
+    #006b49 50%,
+    #003c2a 100%
+  );
+}
+
+.marca {
+  position: relative;
+  z-index: 2;
+  color: white;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 29px;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.contenido-izquierdo {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-top: 30px;
+}
+
+.etiqueta-marca {
+  margin: 0 0 22px;
+  color: #a7ddc7;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+}
+
+.contenido-izquierdo h1 {
+  margin: 0;
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(42px, 3.5vw, 53px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -1.8px;
+}
+
+.contenido-izquierdo h1 span {
+  display: block;
+  color: #9bd5be;
+  font-style: italic;
+}
+
+.beneficios {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: 37px;
+}
+
+.beneficio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #e6f2ec;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.icono-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #77c5a6;
+  border-radius: 50%;
+}
+
+.icono-check svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #a9e0c7;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ILUSTRACIÓN */
+
+.ilustracion-planta {
+  position: absolute;
+  right: -8px;
+  bottom: 0;
+  z-index: 1;
+  width: 275px;
+  height: 290px;
+  opacity: .95;
+  pointer-events: none;
+}
+
+.ilustracion-planta svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* PIE IZQUIERDO */
+
+.pie-izquierdo {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 25px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+}
+
+.pie-izquierdo p {
+  margin: 23px 0 10px;
+  color: #d5e9df;
+  font-size: 12px;
+}
+
+/* =====================================
+   PANEL DERECHO
+===================================== */
+
+.panel-derecho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 35px 45px;
+  background: #f5f8f6;
+}
+
+.formulario-contenedor {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* ENCABEZADO */
+
+.encabezado-formulario {
+  margin-bottom: 35px;
+}
+
+.encabezado-formulario h2 {
+  margin: 0;
+  color: #004c35;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(34px, 3vw, 39px);
+  font-weight: 400;
+  letter-spacing: -1.2px;
+  line-height: 1.15;
+}
+
+.encabezado-formulario h2 span {
+  color: #008052;
+  font-style: italic;
+}
+
+.encabezado-formulario p {
+  margin: 10px 0 0;
+  color: #61776c;
+  font-size: 14px;
+}
+
+/* =====================================
+   CAMPOS
+===================================== */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 22px;
+}
+
+.campo label {
+  margin-bottom: 9px;
+  color: #174d39;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.campo input {
+  width: 100%;
+  height: 48px;
+  padding: 0 15px;
+  border: 1px solid #cfe0d6;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #183e30;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.campo input::placeholder {
+  color: #788b80;
+  opacity: 1;
+}
+
+.campo input:focus {
+  border-color: #008052;
+  box-shadow: 0 0 0 3px rgba(0, 128, 82, .08);
+}
+
+/* =====================================
+   CONTRASEÑA Y BOTÓN OJO
+===================================== */
+
+.campo-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-password input {
+  padding-right: 48px;
+}
+
+.boton-ojo {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 30px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #526d60;
+  cursor: pointer;
+}
+
+.boton-ojo svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.boton-ojo:hover {
+  color: #008052;
+}
+
+/* =====================================
+   MENSAJES
+===================================== */
+
+.mensaje-general {
+  margin: 0 0 17px;
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mensaje-general.error {
+  color: #a13e3e;
+  background: #fff1f0;
+  border: 1px solid #f3d2cf;
+}
+
+/* =====================================
+   BOTÓN INICIAR SESIÓN
+===================================== */
+
+.boton-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  height: 49px;
+  margin-top: 29px;
+  border: none;
+  border-radius: 9999px;
+
+  background: linear-gradient(
+    100deg,
+    #006443,
+    #07845b
+  );
+
+  color: white;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  box-shadow: 0 9px 18px rgba(0, 92, 60, .16);
+  transition: background .2s, transform .2s, box-shadow .2s;
+}
+
+.boton-login:hover:not(:disabled) {
+  background: linear-gradient(
+    100deg,
+    #00734d,
+    #09966a
+  );
+
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(0, 92, 60, .22);
+}
+
+.boton-login:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.boton-login svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =====================================
+   ENLACE A REGISTRO
+===================================== */
+
+.pie-formulario {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 25px;
+  color: #61776c;
+  font-size: 13px;
+}
+
+.pie-formulario a {
+  color: #007149;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.pie-formulario a:hover {
+  color: #009264;
+}
+
+/* =====================================
+   AJUSTE DE ALTURA
+===================================== */
+
+@media (min-width: 761px) and (max-height: 720px) {
+
+  .panel-izquierdo {
+    padding-top: 25px;
+    padding-bottom: 20px;
+  }
+
+  .contenido-izquierdo h1 {
+    font-size: 42px;
+  }
+
+  .beneficios {
+    gap: 12px;
+    margin-top: 25px;
+  }
+
+  .panel-derecho {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .encabezado-formulario {
+    margin-bottom: 26px;
+  }
+
+  .campo {
+    margin-bottom: 17px;
+  }
+
+  .boton-login {
+    margin-top: 22px;
+  }
+
+  .pie-formulario {
+    margin-top: 19px;
+  }
+}
+
+/* =====================================
+   TABLET Y MÓVILES
+===================================== */
+
+@media (max-width: 760px) {
+
+  .pagina-login {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-izquierdo {
+    min-height: 390px;
+    padding: 28px 25px;
+  }
+
+  .marca {
+    font-size: 26px;
+  }
+
+  .contenido-izquierdo {
+    margin-top: 40px;
+    margin-bottom: auto;
+    padding-top: 0;
+  }
+
+  .contenido-izquierdo h1 {
+    font-size: 43px;
+  }
+
+  .etiqueta-marca {
+    font-size: 11px;
+  }
+
+  .beneficios {
+    gap: 12px;
+    margin-top: 25px;
+  }
+
+  .beneficio {
+    font-size: 13px;
+  }
+
+  .ilustracion-planta {
+    width: 170px;
+    height: 180px;
+    opacity: .6;
+  }
+
+  .pie-izquierdo {
+    margin-top: 30px;
+  }
+
+  .panel-derecho {
+    min-height: 430px;
+    padding: 50px 25px;
+  }
+
+  .formulario-contenedor {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .panel-izquierdo {
+    min-height: 360px;
+  }
+
+  .contenido-izquierdo h1 {
+    font-size: 39px;
+  }
+
+  .panel-derecho {
+    padding: 40px 22px;
+  }
+
+  .encabezado-formulario h2 {
+    font-size: 34px;
+  }
+}

@@ -1,0 +1,331 @@
+
+<section class="compras-page">
+
+  <!-- ENCABEZADO -->
+  <header class="compras-header">
+    <div class="header-left">
+      <h1>Mis Compras</h1>
+      <p class="subtitulo">
+        Consulta tus compras y el estado de cada una.
+      </p>
+    </div>
+  </header>
+
+  <!-- FILTROS Y BUSCADOR -->
+  <div class="controles-filtros">
+
+    <div class="filtros-estado">
+
+      <button
+        type="button"
+        [class.activo]="filtroEstado === 'todos'"
+        (click)="seleccionarFiltro('todos')">
+        Todos
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="filtroEstado === 'pendiente'"
+        (click)="seleccionarFiltro('pendiente')">
+        Pendiente
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="filtroEstado === 'confirmada'"
+        (click)="seleccionarFiltro('confirmada')">
+        Confirmada
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="filtroEstado === 'pagada'"
+        (click)="seleccionarFiltro('pagada')">
+        Pagada
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="filtroEstado === 'cancelada'"
+        (click)="seleccionarFiltro('cancelada')">
+        Cancelada
+      </button>
+
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="buscador">
+
+      <input
+        type="text"
+        name="busquedaCompras"
+        placeholder="Buscar por producto, compra o estado..."
+        [(ngModel)]="textoBusqueda"
+        (ngModelChange)="buscar()"
+        autocomplete="off"
+        aria-label="Buscar compras por producto, número o estado">
+
+      <app-icono
+        class="icono-buscar"
+        nombre="buscar" />
+
+    </div>
+
+  </div>
+
+  <!-- RESUMEN DE COMPRAS -->
+  <section class="resumen-bloque">
+
+    <div class="resumen-grid">
+
+      <!-- 1. TOTAL -->
+      <article class="resumen-card">
+        <div class="resumen-icono-card">🛒</div>
+
+        <div class="resumen-numero">
+          {{ totalCompras }}
+        </div>
+
+        <div class="resumen-label">
+          Total de compras
+        </div>
+      </article>
+
+      <!-- 2. PENDIENTES -->
+      <article class="resumen-card">
+        <div class="resumen-icono-card">⏱</div>
+
+        <div class="resumen-numero">
+          {{ totalPendientes }}
+        </div>
+
+        <div class="resumen-label">
+          Compras pendientes
+        </div>
+      </article>
+
+      <!-- 3. CONFIRMADAS -->
+      <article class="resumen-card">
+        <div class="resumen-icono-card">✓</div>
+
+        <div class="resumen-numero">
+          {{ totalConfirmadas }}
+        </div>
+
+        <div class="resumen-label">
+          Compras confirmadas
+        </div>
+      </article>
+
+      <!-- 4. PAGADAS -->
+      <article class="resumen-card">
+        <div class="resumen-icono-card">💳</div>
+
+        <div class="resumen-numero">
+          {{ totalPagadas }}
+        </div>
+
+        <div class="resumen-label">
+          Compras pagadas
+        </div>
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- TABLA -->
+  <section class="tabla-bloque">
+
+    @if (cargando) {
+
+      <div class="estado">
+        <div class="spinner"></div>
+        <p>Cargando tus compras...</p>
+      </div>
+
+    } @else if (error) {
+
+      <div class="estado estado-error">
+        <h3>No pudimos cargar tus compras</h3>
+
+        <p>{{ error }}</p>
+
+        <button
+          type="button"
+          class="boton-reintentar"
+          (click)="reintentar()">
+          Intentar nuevamente
+        </button>
+      </div>
+
+    } @else if (comprasFiltradas.length === 0) {
+
+      <div class="estado">
+
+        <h3>
+          @if (textoBusqueda.trim() || filtroEstado !== 'todos') {
+            No se encontraron compras
+          } @else {
+            No hay compras
+          }
+        </h3>
+
+        <p>
+          @if (textoBusqueda.trim() || filtroEstado !== 'todos') {
+            No se encontraron compras con los filtros actuales.
+          } @else {
+            Aún no has realizado ninguna compra.
+          }
+        </p>
+
+      </div>
+
+    } @else {
+
+      <div class="tabla-contenedor">
+
+        <table class="tabla-compras">
+
+          <thead>
+            <tr>
+              <th>PRODUCTOS</th>
+              <th>ENTREGA A DOMICILIO</th>
+              <th>FECHA DE COMPRA</th>
+              <th>FECHA DE ENTREGA</th>
+              <th>ESTADO</th>
+              <th>DETALLE</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (compra of comprasPagina; track compra.id_compra) {
+
+              <tr>
+
+                <!-- CANTIDAD Y NOMBRES DE PRODUCTOS -->
+                <td class="col-productos">
+
+                  <span class="badge-cantidad">
+                    {{ cantidadProductos(compra) }}
+                  </span>
+
+                </td>
+
+                <!-- ENTREGA -->
+                <td class="col-entrega">
+                  {{ textoEntrega(compra) }}
+                </td>
+
+                <!-- FECHA DE COMPRA -->
+                <td class="col-fecha">
+
+                  @if (formatearFechaHora(compra.fecha_gestion); as fh) {
+
+                    <div class="fecha-principal">
+                      {{ fh.fecha }}
+                    </div>
+
+                    @if (fh.hora) {
+                      <div class="fecha-hora">
+                        {{ fh.hora }}
+                      </div>
+                    }
+
+                  }
+
+                </td>
+
+                <!-- FECHA DE ENTREGA -->
+                <td class="col-entrega-fecha">
+                  {{ fechaEntrega(compra) || '—' }}
+                </td>
+
+                <!-- ESTADO -->
+                <td class="col-estado">
+
+                  <span [class]="claseEstado(compra.estado)">
+                    {{ etiquetaEstado(compra.estado) }}
+                  </span>
+
+                </td>
+
+                <!-- DETALLE -->
+                <td class="col-detalle">
+
+                  <a
+                    class="btn-ver-compra"
+                    [routerLink]="['/cliente/compras', compra.id_compra]">
+
+                    <svg
+                      class="icono-ojo"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true">
+
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+
+                    </svg>
+
+                    <span>Ver compra</span>
+
+                  </a>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PIE DE TABLA / PAGINACIÓN -->
+      <div class="tabla-pie">
+
+        <span class="rango-texto">
+          {{ textoRango }}
+        </span>
+
+        <div class="paginacion">
+
+          <button
+            type="button"
+            class="btn-pagina"
+            [disabled]="paginaActual <= 1"
+            (click)="paginaAnterior()"
+            aria-label="Página anterior">
+            ‹
+          </button>
+
+          <span class="pagina-actual">
+            {{ paginaActual }}
+          </span>
+
+          <button
+            type="button"
+            class="btn-pagina"
+            [disabled]="paginaActual >= totalPaginas"
+            (click)="paginaSiguiente()"
+            aria-label="Página siguiente">
+            ›
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+
+</section>

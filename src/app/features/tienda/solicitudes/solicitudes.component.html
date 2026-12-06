@@ -1,0 +1,228 @@
+<section class="solicitudes-page">
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <h1>Mis Solicitudes</h1>
+    </header>
+
+    <!-- PESTAÑAS + BUSCADOR -->
+    <div class="barra">
+
+        <div class="filtros" role="group" aria-label="Filtrar por estado">
+
+            @for (f of filtros; track f.valor) {
+                <button
+                    type="button"
+                    [class.activo]="filtro() === f.valor"
+                    [attr.aria-pressed]="filtro() === f.valor"
+                    (click)="seleccionarFiltro(f.valor)">
+                    {{ f.texto }}
+                </button>
+            }
+
+        </div>
+
+        <div class="buscador">
+
+            <input
+                type="text"
+                placeholder="Buscar solicitud..."
+                aria-label="Buscar solicitud"
+                [value]="busqueda()"
+                (input)="buscar($event)">
+
+            <app-icono class="icono-buscar" nombre="buscar" />
+
+        </div>
+
+    </div>
+
+    <!-- CONTENIDO -->
+    @if (cargando()) {
+
+        <div class="estado-vacio">
+            <div class="spinner"></div>
+            <p>Cargando solicitudes...</p>
+        </div>
+
+    } @else if (error()) {
+
+        <div class="estado-vacio">
+            <h3>No pudimos cargar tus solicitudes</h3>
+            <p>{{ error() }}</p>
+
+            <button
+                type="button"
+                class="boton-reintentar"
+                (click)="cargarSolicitudes()">
+                Intentar nuevamente
+            </button>
+        </div>
+
+    } @else if (filtradas().length === 0) {
+
+        <div class="estado-vacio">
+            <h3>No encontramos solicitudes</h3>
+
+            <p>
+                @if (solicitudes().length === 0) {
+                    Todavía no has solicitado ningún servicio.
+                } @else {
+                    Prueba cambiando el estado o el término de búsqueda.
+                }
+            </p>
+        </div>
+
+    } @else {
+
+        <!-- TABLA -->
+        <div class="tabla-contenedor">
+
+            <div class="tabla-scroll">
+
+                <table class="tabla">
+
+                    <caption class="solo-lectores">
+                        Mis solicitudes de servicios
+                    </caption>
+
+                    <colgroup>
+                        <col style="width: 13%">
+                        <col style="width: 13%">
+                        <col style="width: 16%">
+                        <col style="width: 17%">
+                        <col style="width: 15%">
+                        <col style="width: 14%">
+                        <col style="width: 12%">
+                    </colgroup>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Destinatario</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Dirección</th>
+                            <th scope="col">Servicio</th>
+                            <th scope="col">Fecha de gestión</th>
+                            <th scope="col">Fecha programada</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (s of paginaSolicitudes(); track s.id_solicitud) {
+
+                            <tr>
+
+                                <!-- DESTINATARIO -->
+                                <td class="suave">
+                                    {{ s.nombre_destinatario || '—' }}
+                                </td>
+
+                                <!-- TELÉFONO -->
+                                <td>
+                                    {{ s.telefono_destinatario || '—' }}
+                                </td>
+
+                                <!-- DIRECCIÓN -->
+                                <td class="suave">
+                                    {{ s.direccion_servicio || '—' }}
+                                </td>
+
+                                <!-- SERVICIO -->
+                                <td>
+                                    {{ s.servicio?.nombre || '—' }}
+                                </td>
+
+                                <!-- FECHA DE GESTIÓN -->
+                                <td>
+                                    <div class="fecha-compra">
+                                        <span class="fecha-principal">
+                                            {{ formatearFecha(s.fecha_gestion) }}
+                                        </span>
+
+                                        <span class="fecha-hora">
+                                            {{ formatearHora(s.fecha_gestion) }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <!-- FECHA PROGRAMADA -->
+                                <td>
+                                    @if (s.fecha_programada) {
+
+                                        <div class="fecha-compra">
+                                            <span class="fecha-principal">
+                                                {{ formatearFechaProgramada(s.fecha_programada) }}
+                                            </span>
+                                        </div>
+
+                                    } @else {
+
+                                        <span class="suave">—</span>
+
+                                    }
+                                </td>
+
+                                <!-- ESTADO -->
+                                <td>
+                                    <span
+                                        class="estado-badge"
+                                        [class]="'estado-badge estado-' + s.estado">
+                                        {{ etiquetaEstado(s.estado) }}
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PIE DE TABLA / PAGINACIÓN -->
+            <div class="tabla-pie">
+
+                <span class="rango-texto">
+                    {{ textoRango() }}
+                </span>
+
+                <div class="paginacion">
+
+                    <!-- PÁGINA ANTERIOR -->
+                    <button
+                        type="button"
+                        class="btn-pagina"
+                        [disabled]="paginaActual() <= 1"
+                        (click)="paginaAnterior()"
+                        aria-label="Página anterior">
+                        ‹
+                    </button>
+
+                    <!-- PÁGINA ACTUAL -->
+                    <span class="pagina-actual">
+                        {{ paginaActual() }}
+                    </span>
+
+                    <!-- PÁGINA SIGUIENTE -->
+                    <button
+                        type="button"
+                        class="btn-pagina"
+                        [disabled]="paginaActual() >= totalPaginas()"
+                        (click)="paginaSiguiente()"
+                        aria-label="Página siguiente">
+                        ›
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    }
+
+</section>

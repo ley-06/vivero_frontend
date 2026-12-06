@@ -1,0 +1,157 @@
+<section class="detalle-page">
+
+  <!-- ENCABEZADO -->
+  <header class="detalle-header">
+    <div class="header-left">
+      <h1>Detalles del Producto</h1>
+      <p class="subtitulo">Información y características del producto seleccionado.</p>
+    </div>
+
+    <button type="button" class="btn-volver" routerLink="/tienda">
+      ← Ir al catálogo
+    </button>
+  </header>
+
+  <!-- ESTADO: CARGANDO -->
+  @if (cargando) {
+    <div class="estado">
+      <div class="spinner"></div>
+      <p>Cargando producto...</p>
+    </div>
+  }
+
+  <!-- ESTADO: ERROR -->
+  @else if (error) {
+    <div class="estado estado-error">
+      <h3>No pudimos cargar el producto</h3>
+      <p>{{ error }}</p>
+      <div class="estado-acciones">
+        <button type="button" class="boton-reintentar" (click)="reintentar()">
+          Intentar nuevamente
+        </button>
+        <button type="button" class="btn-volver" (click)="volverAlCatalogo()">
+          Volver al catálogo
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- CONTENIDO PRINCIPAL -->
+  @else if (producto) {
+    <div class="detalle-card">
+
+      <!-- COLUMNA IZQUIERDA -->
+      <div class="columna-izquierda">
+
+        <!-- Badge tipo -->
+        <div class="badge-tipo" [class.planta]="esPlanta" [class.accesorio]="esAccesorio">
+          <span class="punto"></span>
+          {{ esPlanta ? 'Planta' : 'Accesorio' }}
+        </div>
+
+        <!-- Nombre -->
+        <h2 class="nombre-producto">{{ limpiarNombre(producto.nombre) }}</h2>
+
+        <!-- Imagen -->
+        <div class="imagen-contenedor">
+          @if (obtenerImagen(); as imagen) {
+            <img [src]="imagen" [alt]="limpiarNombre(producto.nombre)" loading="lazy">
+          } @else {
+            <div class="imagen-placeholder">
+              <app-icono [nombre]="esPlanta ? 'planta' : 'accesorio'" />
+            </div>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="descripcion-bloque">
+          <h3>Descripción</h3>
+          <div class="descripcion-caja">
+            {{ producto.descripcion || 'Sin descripción disponible' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA -->
+      <div class="columna-derecha">
+        <h3 class="titulo-caracteristicas">Características</h3>
+
+        <div class="precio">
+          <span class="precio-valor">${{ formatearPrecio(producto.precio) }}</span>
+          <span class="precio-unidad">por unidad</span>
+        </div>
+
+        <div class="grid-caracteristicas">
+
+          <!-- ===== PLANTAS ===== -->
+          @if (esPlanta) {
+            <div class="card-caracteristica">
+              <div class="icono-label">
+                <span class="icono">📍</span>
+                <span class="label">Ubicación</span>
+              </div>
+              <p>{{ valorODefault(producto.planta?.ubicacion) }}</p>
+            </div>
+
+            <div class="card-caracteristica">
+              <div class="icono-label">
+                <span class="icono">⛰️</span>
+                <span class="label">Tipo de suelo</span>
+              </div>
+              <p>{{ valorODefault(producto.planta?.suelo) }}</p>
+            </div>
+
+            <div class="card-caracteristica">
+              <div class="icono-label">
+                <span class="icono">💧</span>
+                <span class="label">Riego</span>
+              </div>
+              <p>{{ valorODefault(producto.planta?.riego) }}</p>
+            </div>
+
+            <div class="card-caracteristica">
+              <div class="icono-label">
+                <span class="icono">📐</span>
+                <span class="label">Área</span>
+              </div>
+              <p>{{ valorODefault(producto.planta?.area) }}</p>
+            </div>
+
+            <div class="card-caracteristica full-width">
+              <div class="icono-label">
+                <span class="icono">🎯</span>
+                <span class="label">Propósito</span>
+              </div>
+              <p>{{ valorODefault(producto.planta?.proposito) }}</p>
+            </div>
+          }
+
+          <!-- ===== ACCESORIOS ===== -->
+          @if (esAccesorio) {
+            <div class="card-caracteristica full-width">
+              <div class="icono-label">
+                <span class="icono">📏</span>
+                <span class="label">Tamaño</span>
+              </div>
+              <p>{{ valorODefault(producto.accesorio?.tamano) }}</p>
+            </div>
+          }
+
+        </div>
+
+        <!-- BOTÓN AGREGAR AL CARRITO (solo clientes) -->
+        @if (esCliente) {
+          <div class="accion-carrito">
+            <button
+              type="button"
+              class="btn-carrito"
+              [class.seleccionado]="estaEnCarrito"
+              (click)="toggleCarrito()">
+              {{ textoBotonCarrito }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

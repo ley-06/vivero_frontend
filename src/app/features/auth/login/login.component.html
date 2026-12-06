@@ -1,0 +1,229 @@
+
+<main class="pagina-login">
+
+  <!-- PANEL IZQUIERDO -->
+  <section class="panel-izquierdo">
+
+    <a class="marca" routerLink="/">
+      FloraLab
+    </a>
+
+    <div class="contenido-izquierdo">
+
+      <p class="etiqueta-marca">
+        VIVERO · DISEÑO · BIENESTAR
+      </p>
+
+      <h1>
+        Tu refugio verde
+        <span>te espera</span>
+      </h1>
+
+      <div class="beneficios">
+
+        <div class="beneficio">
+          <span class="icono-check">
+            <svg viewBox="0 0 24 24">
+              <path d="m7 12 3 3 7-7"/>
+            </svg>
+          </span>
+          <span>Revisa el estado de tus pedidos</span>
+        </div>
+
+        <div class="beneficio">
+          <span class="icono-check">
+            <svg viewBox="0 0 24 24">
+              <path d="m7 12 3 3 7-7"/>
+            </svg>
+          </span>
+          <span>Sigue tus servicios agendados</span>
+        </div>
+
+        <div class="beneficio">
+          <span class="icono-check">
+            <svg viewBox="0 0 24 24">
+              <path d="m7 12 3 3 7-7"/>
+            </svg>
+          </span>
+          <span>Compra y agenda cuando quieras</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ILUSTRACIÓN BOTÁNICA -->
+    <div class="ilustracion-planta">
+      <svg viewBox="0 0 300 300" fill="none"
+           xmlns="http://www.w3.org/2000/svg">
+
+        <path d="M150 286C80 250 24 213 28 151C91 151 139 202 150 286Z"
+              fill="#36A17E"/>
+
+        <path d="M150 286C91 204 77 123 150 22C219 101 211 202 150 286Z"
+              fill="#9BD5BE"/>
+
+        <path d="M150 286C156 198 194 108 250 88C277 164 232 239 150 286Z"
+              fill="#6CC2A1"/>
+
+        <path d="M150 286C180 211 231 175 292 181C278 241 218 275 150 286Z"
+              fill="#43AA87"/>
+
+        <path d="M150 286C117 209 69 188 10 202C18 254 79 281 150 286Z"
+              fill="#278D6D"/>
+
+        <path d="M150 286V48M150 286L249 103M150 286L43 164M150 286L281 194M150 286L29 214"
+              stroke="#D1EBDD"
+              stroke-opacity=".55"
+              stroke-width="2.5"/>
+
+        <path d="M150 286L142 263L158 263Z" fill="#003C2A"/>
+
+      </svg>
+    </div>
+
+    <!-- PIE DEL PANEL -->
+    <footer class="pie-izquierdo">
+      <p>
+        Lunes a sábado · 8:00 a 18:00 · Entregas en 8 municipios
+      </p>
+    </footer>
+
+  </section>
+
+
+  <!-- PANEL DERECHO -->
+  <section class="panel-derecho">
+
+    <div class="formulario-contenedor">
+
+      <!-- ENCABEZADO -->
+      <header class="encabezado-formulario">
+
+        <h2>
+          Bienvenido de <span>nuevo</span>
+        </h2>
+
+        <p>
+          Inicia sesión para continuar.
+        </p>
+
+      </header>
+
+
+      <!-- FORMULARIO -->
+      <form
+        #formulario="ngForm"
+        (ngSubmit)="iniciarSesion()"
+        novalidate
+      >
+
+        <!-- USUARIO -->
+        <div class="campo">
+
+          <label for="usuario">
+            Usuario
+          </label>
+
+          <input
+            id="usuario"
+            type="text"
+            name="usuario"
+            [(ngModel)]="usuario"
+            placeholder="Introduce tu usuario"
+            autocomplete="username"
+            required
+          >
+
+        </div>
+
+
+        <!-- CONTRASEÑA -->
+        <div class="campo">
+
+          <label for="contrasena">
+            Contraseña
+          </label>
+
+          <div class="campo-password">
+
+            <input
+              id="contrasena"
+              [type]="mostrarContrasena ? 'text' : 'password'"
+              name="contrasena"
+              [(ngModel)]="contrasena"
+              placeholder="Introduce tu contraseña"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              class="boton-ojo"
+              (click)="mostrarContrasena = !mostrarContrasena"
+              [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+
+              @if (mostrarContrasena) {
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                  <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a15 15 0 0 1-3.1 3.9M6.2 6.2C3.9 7.8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              }
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- MENSAJE DE ERROR -->
+        @if (error) {
+          <div class="mensaje-general error">
+            {{ error }}
+          </div>
+        }
+
+
+        <!-- BOTÓN -->
+        <button
+          type="submit"
+          class="boton-login"
+          [disabled]="cargando || !formulario.valid"
+        >
+
+          <span>
+            {{ cargando ? 'INICIANDO SESIÓN...' : 'INICIAR SESIÓN' }}
+          </span>
+
+          <svg viewBox="0 0 24 24">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+
+        </button>
+
+      </form>
+
+
+      <!-- REGISTRO -->
+      <footer class="pie-formulario">
+
+        <span>¿No tienes una cuenta?</span>
+
+        <a routerLink="/registro">
+          Regístrate aquí
+        </a>
+
+      </footer>
+
+    </div>
+
+  </section>
+
+</main>

@@ -1,0 +1,386 @@
+
+<section class="admin-page">
+
+    <!-- ENCABEZADO -->
+    <header class="admin-header">
+        <div class="header-left">
+            <h1>Gestión de Productos</h1>
+            <p class="subtitulo">
+                Administra el catálogo de plantas y accesorios del vivero.
+            </p>
+        </div>
+
+        <button
+            type="button"
+            class="btn-nuevo"
+            (click)="abrirNuevo()">
+
+            <app-icono nombre="mas" />
+            Nuevo producto
+
+        </button>
+    </header>
+
+    <!-- AVISOS -->
+    @if (mensaje()) {
+        <div class="aviso aviso-ok" role="status">
+            {{ mensaje() }}
+        </div>
+    }
+
+    @if (errorAccion()) {
+        <div class="aviso aviso-error" role="alert">
+            {{ errorAccion() }}
+        </div>
+    }
+
+    <!-- FILTROS Y BUSCADOR -->
+    <div class="controles-filtros">
+
+        <div class="filtros-tipo">
+
+            <button
+                type="button"
+                [class.activo]="tipoSeleccionado() === ''"
+                (click)="seleccionarTipo('')">
+                Todos
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="tipoSeleccionado() === 'planta'"
+                (click)="seleccionarTipo('planta')">
+                Plantas
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="tipoSeleccionado() === 'accesorio'"
+                (click)="seleccionarTipo('accesorio')">
+                Accesorios
+            </button>
+
+        </div>
+
+        <!-- BUSCADOR -->
+        <form class="buscador" role="search" (submit)="buscar($event)">
+
+            <input
+                type="text"
+                name="busqueda"
+                placeholder="Buscar por nombre de producto..."
+                aria-label="Buscar productos"
+                autocomplete="off"
+                [value]="textoBusqueda()"
+                (input)="escribirBusqueda($event)">
+
+            <app-icono
+                class="icono-buscar"
+                nombre="buscar" />
+
+        </form>
+
+    </div>
+
+    <!-- TABLA -->
+    <section class="tabla-bloque">
+
+        @if (cargando()) {
+
+            <div class="estado">
+                <div class="spinner"></div>
+                <p>Cargando productos...</p>
+            </div>
+
+        } @else if (error()) {
+
+            <div class="estado estado-error">
+
+                <h3>No pudimos cargar los productos</h3>
+                <p>{{ error() }}</p>
+
+                <button
+                    type="button"
+                    class="boton-reintentar"
+                    (click)="cargarProductos()">
+                    Intentar nuevamente
+                </button>
+
+            </div>
+
+        } @else if (visibles().length === 0) {
+
+            <div class="estado">
+
+                <h3>No se encontraron productos</h3>
+
+                <p>
+                    @if (textoBusqueda().trim() || tipoSeleccionado() !== '') {
+                        No hay productos que coincidan con los filtros actuales.
+                    } @else {
+                        Todavía no hay productos registrados. Puedes crear el primero con el botón Nuevo producto.
+                    }
+                </p>
+
+            </div>
+
+        } @else {
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla-productos">
+
+                    <caption class="solo-lectores">
+                        Productos registrados en el vivero
+                    </caption>
+
+                    <thead>
+                        <tr>
+                            <th>IMAGEN</th>
+                            <th>TIPO</th>
+                            <th>NOMBRE</th>
+                            <th>PRECIO</th>
+                            <th>DETALLES</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (p of productosPaginados(); track p.id_producto) {
+
+                            <tr>
+
+                                <!-- IMAGEN -->
+                                <td>
+                                    <div class="celda-imagen">
+
+                                        @if (obtenerImagen(p); as imagen) {
+
+                                            <img
+                                                [src]="imagen"
+                                                [alt]="limpiarNombre(p.nombre)"
+                                                loading="lazy">
+
+                                        } @else {
+
+                                            <span class="miniatura" aria-hidden="true">
+                                                <app-icono
+                                                    [nombre]="p.tipo === 'planta' ? 'planta' : 'accesorio'" />
+                                            </span>
+
+                                        }
+
+                                    </div>
+                                </td>
+
+                                <!-- TIPO -->
+                                <td>
+                                    <span
+                                        class="tag"
+                                        [class.tag-planta]="p.tipo === 'planta'"
+                                        [class.tag-accesorio]="p.tipo === 'accesorio'">
+
+                                        {{ p.tipo === 'planta' ? 'Planta' : 'Accesorio' }}
+
+                                    </span>
+                                </td>
+
+                                <!-- NOMBRE -->
+                                <td class="nombre">
+                                    {{ limpiarNombre(p.nombre) }}
+                                </td>
+
+                                <!-- PRECIO -->
+                                <td class="precio">
+                                    ${{ formatearPrecio(p.precio) }}
+                                </td>
+
+                                <!-- DETALLES -->
+                                <td class="detalles">
+                                    <ul>
+                                        @for (d of detalles(p); track d.etiqueta) {
+                                            <li>
+                                                <span>{{ d.etiqueta }}:</span>
+                                                {{ d.valor }}
+                                            </li>
+                                        }
+                                    </ul>
+                                </td>
+
+                                
+                                <!-- ESTADO -->
+                                <td>
+                                    <div class="celda-estado">
+                                
+                                        <span
+                                            class="estado-badge"
+                                            [class.estado-inactivo]="!p.activo">
+                                
+                                            {{ p.activo ? 'Activo' : 'Inactivo' }}
+                                
+                                        </span>
+                                
+                                        <button
+                                            type="button"
+                                            class="interruptor"
+                                            role="switch"
+                                            [class.encendido]="p.activo"
+                                            [attr.aria-checked]="p.activo"
+                                            [attr.aria-label]="(p.activo ? 'Desactivar ' : 'Activar ') + limpiarNombre(p.nombre)"
+                                            [disabled]="estaProcesando(p.id_producto)"
+                                            (click)="alternarEstado(p)">
+                                
+                                            <span class="perilla"></span>
+                                
+                                        </button>
+                                
+                                    </div>
+                                </td>
+
+                                <!-- ACCIONES -->
+                                <td>
+                                    <div class="celda-acciones">
+
+                                        <button
+                                            type="button"
+                                            class="btn-icono btn-editar"
+                                            [attr.aria-label]="'Editar ' + limpiarNombre(p.nombre)"
+                                            title="Editar"
+                                            (click)="abrirEditar(p)">
+
+                                            <app-icono nombre="editar" />
+
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="btn-icono btn-eliminar"
+                                            [attr.aria-label]="'Eliminar ' + limpiarNombre(p.nombre)"
+                                            title="Eliminar"
+                                            (click)="pedirEliminar(p)">
+
+                                            <app-icono nombre="papelera" />
+
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PIE DE TABLA / PAGINACIÓN -->
+            @if (visibles().length > productosPorPagina) {
+
+                <div class="tabla-pie">
+
+                    <span class="rango-texto">
+                        Mostrando {{ rangoDesde() }}–{{ rangoHasta() }}
+                        de {{ visibles().length }} productos
+                    </span>
+
+                    <div class="paginacion">
+
+                        <button
+                            type="button"
+                            class="btn-pagina"
+                            [disabled]="paginaActual() <= 1"
+                            (click)="paginaAnterior()"
+                            aria-label="Página anterior">
+                            ‹
+                        </button>
+
+                        <span class="pagina-actual">
+                            {{ paginaActual() }}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="btn-pagina"
+                            [disabled]="paginaActual() >= totalPaginas()"
+                            (click)="paginaSiguiente()"
+                            aria-label="Página siguiente">
+                            ›
+                        </button>
+
+                    </div>
+
+                </div>
+
+            }
+
+        }
+
+    </section>
+
+</section>
+
+<!-- CONFIRMAR ELIMINACIÓN -->
+@if (productoAEliminar(); as eliminar) {
+
+    <div class="modal-fondo"></div>
+
+    <div
+        class="modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="titulo-eliminar">
+
+        <div class="modal-caja modal-chico">
+
+            <header class="modal-cab">
+                <h2 id="titulo-eliminar">
+                    ¿Eliminar producto?
+                </h2>
+            </header>
+
+            <div class="modal-cuerpo">
+
+                <p class="texto-eliminar">
+                    Se eliminará
+                    <strong>{{ limpiarNombre(eliminar.nombre) }}</strong>
+                    del catálogo. Esta acción no se puede deshacer.
+                </p>
+
+                @if (errorEliminar()) {
+                    <div class="aviso aviso-error" role="alert">
+                        {{ errorEliminar() }}
+                    </div>
+                }
+
+            </div>
+
+            <footer class="modal-pie">
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    [disabled]="eliminando()"
+                    (click)="cancelarEliminar()">
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-peligro"
+                    [disabled]="eliminando()"
+                    (click)="confirmarEliminar()">
+                    {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
+                </button>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+}

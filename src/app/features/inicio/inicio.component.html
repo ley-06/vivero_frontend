@@ -1,0 +1,229 @@
+
+<!-- BARRA SUPERIOR -->
+<header class="top" [class.scrolled]="barraDesplazada">
+
+  <span class="marca">{{ nombreVivero }}</span>
+
+  <a class="btn btn-claro" routerLink="/login">
+    Entrar a la tienda
+  </a>
+
+</header>
+
+<!-- HERO -->
+<section class="hero">
+
+  <div class="hero-in">
+
+    <p class="etiqueta">Vivero · Diseño · Bienestar</p>
+
+    <h1>
+      Vive rodeado de lo
+      <em>que florece</em>
+    </h1>
+
+    <p class="sub">
+      Plantas, macetas y servicios de jardinería pensados para
+      transformar tu espacio en un refugio de calma.
+    </p>
+
+  </div>
+
+</section>
+
+<!-- FILOSOFÍA -->
+<section>
+
+  <div class="wrap filo">
+
+    <div class="filo-img rev"></div>
+
+    <div class="rev">
+
+      <span class="kicker">Nuestra filosofía</span>
+
+      <h2>
+        Una planta no decora,
+        <em>transforma</em>
+      </h2>
+
+      <p class="lead">
+        Creemos que el verde cambia la forma de habitar un lugar.
+        Cada ejemplar que elegimos, cada maceta que diseñamos y
+        cada jardín que cuidamos busca lo mismo: acercarte a una
+        vida más serena, consciente y bella.
+      </p>
+
+      <p class="firma">
+        — El equipo de {{ nombreVivero }}
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- PRODUCTOS -->
+<section class="prod">
+
+  <div class="wrap">
+
+    <div class="cabecera rev">
+
+      <div>
+        <span class="kicker">La colección</span>
+
+        <h2>
+          Todo para tu
+          <em>refugio verde</em>
+        </h2>
+      </div>
+
+      <p class="lead">
+        Plantas con carácter y accesorios con encanto
+        para cada estilo y cada rincón.
+      </p>
+
+    </div>
+
+    <div class="grid2">
+
+      @for (producto of productos; track producto.titulo) {
+
+        <article class="card rev">
+
+          <div
+            class="card-img"
+            [style.background-image]="
+              'url(/img/landing/' + producto.img + '.jpg), ' +
+              'url(/img/landing/' + producto.img + '.svg)'
+            ">
+          </div>
+
+          <div class="card-body">
+
+            <h3>{{ producto.titulo }}</h3>
+
+            <p>{{ producto.texto }}</p>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- SERVICIOS -->
+<section>
+
+  <div class="wrap">
+
+    <div class="rev">
+
+      <span class="kicker">Servicios</span>
+
+      <h2>
+        Del primer trazo al
+        <em>cuidado diario</em>
+      </h2>
+
+      <p class="lead">
+        Te acompañamos en todo el camino: imaginamos tu espacio,
+        lo creamos y lo mantenemos vivo.
+      </p>
+
+    </div>
+
+    <div class="serv-lista">
+
+      @for (servicio of servicios; track servicio.n) {
+
+        <div class="serv rev">
+
+          <span class="n">{{ servicio.n }}</span>
+
+          <h3>{{ servicio.titulo }}</h3>
+
+          <p>{{ servicio.texto }}</p>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- BIENESTAR -->
+<section class="bien">
+
+  <div class="wrap">
+
+    <div class="rev">
+
+      <span class="kicker">Estilo de vida</span>
+
+      <h2>
+        El bienestar
+        <em>también crece</em>
+      </h2>
+
+    </div>
+
+    <div class="grid4">
+
+      @for (valor of valores; track valor.titulo) {
+
+        <div class="val rev">
+
+          <h3>{{ valor.titulo }}</h3>
+
+          <p>{{ valor.texto }}</p>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta">
+
+<div class="wrap rev">
+
+    <span class="kicker">Empieza hoy</span>
+
+    <h2>
+        Tu espacio merece
+        <em>respirar</em>
+    </h2>
+
+    <p class="lead">
+        Regístrate para comprar, reservar servicios y recibir
+        inspiración para tu hogar.
+    </p>
+
+    <a class="enlace-registro" routerLink="/registro">
+    Registrarse
+    </a>
+
+</div>
+
+    </section>
+
+<!-- PIE DE PÁGINA -->
+<footer>
+    © {{ nombreVivero }} · Hecho con amor por lo verde
+</footer>

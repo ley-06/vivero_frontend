@@ -1,0 +1,458 @@
+
+:host {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    color: #1c231f;
+    font-family: 'Instrument Sans', system-ui, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ===================== PÁGINA ===================== */
+.perfil-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 36px 42px 60px;
+}
+
+/* ===================== ESTADOS ===================== */
+.estado-carga {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    gap: 16px;
+    color: #006b49;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #e4eee5;
+    border-top-color: #007149;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.mensaje {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.mensaje-error {
+    color: #a13e3e;
+    background: #fff1f0;
+    border: 1px solid #f3d2cf;
+}
+
+.mensaje-exito {
+    color: #17643e;
+    background: #edf8f0;
+    border: 1px solid #d1ebd8;
+}
+
+/* ===================== BANNER ===================== */
+.profile-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 30px;
+    padding: 32px 38px;
+    min-height: 145px;
+    background: linear-gradient(95deg, #ffffff 56%, #e4f1ea 100%);
+    border: 1px solid #cfe0d6;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0, 75, 52, 0.05);
+}
+
+.banner-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-width: 0;
+}
+
+.avatar-badge {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #d8ece2;
+    color: #004b34;
+    font-size: 25px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-identity h1 {
+    margin: 0 0 9px;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 31px;
+    font-weight: 400;
+    color: #004c35;
+    line-height: 1.2;
+}
+
+.meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.username {
+    font-size: 14px;
+    color: #61776c;
+}
+
+.role-badge {
+    background: #dceee4;
+    color: #004b34;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.btn-edit {
+    background: #007149;
+    border: none;
+    color: #ffffff;
+    padding: 12px 23px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-edit:hover {
+    background: #008f5d;
+}
+
+/* ===================== GRID DE TARJETAS ===================== */
+.data-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 24px;
+    align-items: stretch;
+}
+
+.data-grid.single {
+    grid-template-columns: 1fr;
+}
+
+.data-card {
+    width: 100%;
+    min-height: 240px;
+    background: #ffffff;
+    border: 1px solid #cfe0d6;
+    border-radius: 16px;
+    padding: 25px 27px;
+    box-shadow: 0 4px 16px rgba(0, 75, 52, 0.04);
+}
+
+.card-title {
+    margin: 0 0 28px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e6efe9;
+    font-size: 18px;
+    font-weight: 700;
+    color: #004c35;
+}
+
+/* ===================== INFORMACIÓN ===================== */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+}
+
+.info-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.info-group .label {
+    font-size: 13px;
+    color: #61776c;
+    font-weight: 500;
+}
+
+.info-group .value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #183e30;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+/* ===================== FORMULARIO ===================== */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 26px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.campo label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #174d39;
+}
+
+.campo input {
+    width: 100%;
+    height: 49px;
+    padding: 0 16px;
+    border: 1px solid #cfe0d6;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #183e30;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo input:focus {
+    border-color: #008052;
+    box-shadow: 0 0 0 3px rgba(0, 128, 82, 0.09);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #e6efe9;
+}
+
+.btn-guardar {
+    background: linear-gradient(100deg, #006443, #07845b);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-guardar:hover:not(:disabled) {
+    background: linear-gradient(100deg, #00734d, #09966a);
+    transform: translateY(-1px);
+}
+
+.btn-guardar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-cancelar {
+    background: #fff;
+    color: #59665e;
+    border: 1px solid #dce4df;
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-cancelar:hover {
+    background: #f5f7f5;
+}
+
+/* ===================== CONTRASEÑA ===================== */
+.password-card {
+    width: 100%;
+    min-height: 95px;
+    background: #ffffff;
+    border: 1px solid #cfe0d6;
+    border-radius: 16px;
+    padding: 22px 27px;
+    box-shadow: 0 4px 16px rgba(0, 75, 52, 0.04);
+}
+
+.password-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.password-header h2 {
+    margin: 0 0 7px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #004c35;
+}
+
+.password-header p {
+    margin: 0;
+    font-size: 14px;
+    color: #61776c;
+}
+
+.btn-toggle {
+    background: #f3f7f4;
+    border: 1px solid #dce8e0;
+    color: #0e623a;
+    padding: 12px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.btn-toggle:hover {
+    background: #e6f0ea;
+}
+
+.password-form {
+    margin-top: 26px;
+    padding-top: 26px;
+    border-top: 1px solid #e6efe9;
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 1100px) {
+    .perfil-page {
+        padding: 30px 28px 50px;
+    }
+
+    .data-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .data-card {
+        padding: 28px 25px;
+    }
+
+    .info-grid {
+        gap: 25px 20px;
+    }
+}
+
+@media (max-width: 800px) {
+    .data-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .data-card {
+        min-height: auto;
+    }
+
+    .info-grid,
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .perfil-page {
+        padding: 20px 16px 40px;
+    }
+
+    .profile-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+        gap: 22px;
+    }
+
+    .avatar-badge {
+        width: 62px;
+        height: 62px;
+        font-size: 21px;
+    }
+
+    .profile-identity h1 {
+        font-size: 25px;
+    }
+
+    .btn-edit {
+        width: 100%;
+    }
+
+    .data-card {
+        padding: 24px 20px;
+    }
+
+    .card-title {
+        font-size: 18px;
+    }
+
+    .info-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .info-group .value {
+        font-size: 15px;
+    }
+
+    .password-card {
+        padding: 24px 20px;
+    }
+
+    .password-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .btn-toggle,
+    .btn-guardar,
+    .btn-cancelar {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .campo-completo {
+        grid-column: auto;
+    }
+}

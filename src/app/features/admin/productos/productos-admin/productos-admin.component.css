@@ -1,0 +1,848 @@
+
+:host {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    color: #263c31;
+    font-family: 'Instrument Sans', system-ui, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   PÁGINA
+========================================= */
+
+.admin-page {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 24px 28px 40px;
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 8px;
+}
+
+.header-left h1 {
+    margin: 0 0 4px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #007149;
+}
+
+.subtitulo {
+    margin: 0;
+    font-size: 13px;
+    color: #68796d;
+}
+
+.btn-nuevo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background: #007149;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-nuevo:hover {
+    background: #008457;
+}
+
+.btn-nuevo app-icono {
+    width: 17px;
+    height: 17px;
+}
+
+/* =========================================
+   AVISOS
+========================================= */
+
+.aviso {
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.aviso-ok {
+    border: 1px solid #cfe5d3;
+    background: #edf7ee;
+    color: #23633d;
+}
+
+.aviso-error {
+    border: 1px solid #f1d2d0;
+    background: #fff1f0;
+    color: #9b3535;
+}
+
+/* =========================================
+   FILTROS Y BUSCADOR
+========================================= */
+
+.controles-filtros {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+}
+
+.filtros-tipo {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 12px 0 22px;
+    border-bottom: 1px solid #e2ebe5;
+}
+
+.filtros-tipo button {
+    position: relative;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: #5a6d62;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.filtros-tipo button:hover {
+    color: #007149;
+}
+
+.filtros-tipo button.activo {
+    color: #007149;
+    font-weight: 700;
+}
+
+.filtros-tipo button.activo::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #007149;
+}
+
+/* =========================================
+   BUSCADOR
+========================================= */
+
+.buscador {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.buscador input {
+    width: 280px;
+    height: 40px;
+    padding: 0 42px 0 14px;
+    border: 1px solid #dde7e0;
+    border-radius: 8px;
+    background: #fff;
+    color: #354a3c;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.buscador input::placeholder {
+    color: #7a8a80;
+}
+
+.buscador input:focus {
+    border-color: #007149;
+}
+
+.icono-buscar {
+    position: absolute;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: #4a5c52;
+    pointer-events: none;
+}
+
+.icono-buscar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+}
+
+/* =========================================
+   BLOQUE TABLA
+========================================= */
+
+.tabla-bloque {
+    overflow: hidden;
+    border: 1px solid #e6eee8;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 60, 40, 0.04);
+}
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-contenedor::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.tabla-contenedor::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tabla-contenedor::-webkit-scrollbar-thumb {
+    border: 2px solid #fff;
+    border-radius: 10px;
+    background: #007149;
+}
+
+.tabla-productos {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-size: 13px;
+}
+
+/* =========================================
+   ENCABEZADOS
+========================================= */
+
+.tabla-productos thead th {
+    padding: 14px 16px;
+    border-bottom: 1px solid #c5ddce;
+    background: #E3F0E7;
+    color: #004D32;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* =========================================
+   FILAS Y CELDAS
+========================================= */
+
+.tabla-productos tbody td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #eef3ef;
+    color: #354a3c;
+    font-size: 13px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.tabla-productos tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-productos tbody tr:hover {
+    background: #f9fcf9;
+}
+
+/* =========================================
+   IMÁGENES
+========================================= */
+
+.celda-imagen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.celda-imagen img {
+    width: 64px;
+    height: 64px;
+    border-radius: 9px;
+    object-fit: cover;
+}
+
+.miniatura {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: #e5f4ed;
+    color: #007149;
+}
+
+.miniatura app-icono {
+    width: 25px;
+    height: 25px;
+}
+
+/* =========================================
+   TIPO DE PRODUCTO
+========================================= */
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tag-planta {
+    background: #e5f4ed;
+    color: #007149;
+}
+
+.tag-accesorio {
+    background: #f8f0e6;
+    color: #9a6b2f;
+}
+
+/* =========================================
+   NOMBRE Y PRECIO
+========================================= */
+
+.nombre {
+    color: #14241b !important;
+    font-weight: 600;
+}
+
+.precio {
+    color: #007149 !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* =========================================
+   DETALLES
+========================================= */
+
+/* Centrado de toda la celda de detalles */
+.tabla-productos tbody td.detalles,
+.tabla-productos tbody td:has(.detalles) {
+    text-align: center !important;
+    vertical-align: middle;
+}
+
+/* Centrado del contenedor */
+.tabla-productos .detalles {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    text-align: center !important;
+}
+
+/* Centrado de la lista */
+.tabla-productos .detalles ul {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center !important;
+}
+
+/* Cada línea de detalle */
+.tabla-productos .detalles li {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #354a3c;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center !important;
+}
+
+/* Etiquetas dentro de los detalles */
+.tabla-productos .detalles li span {
+    color: #68796d;
+    font-weight: 600;
+}
+
+/* =========================================
+   ESTADO DEL PRODUCTO
+========================================= */
+
+.celda-estado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    padding: 4px 7px;
+    border-radius: 20px;
+    background: #e5f4ed;
+    color: #007149;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.estado-badge.estado-inactivo {
+    background: #f1f2f1;
+    color: #737d76;
+}
+
+/* Interruptor */
+
+.interruptor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 34px;
+    min-width: 34px;
+    height: 19px;
+    padding: 2px;
+    border: none;
+    border-radius: 20px;
+    background: #cbd5ce;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.interruptor.encendido {
+    background: #007149;
+}
+
+.interruptor:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.perilla {
+    display: block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease;
+}
+
+.interruptor.encendido .perilla {
+    transform: translateX(15px);
+}
+
+/* =========================================
+   ACCIONES
+========================================= */
+
+.celda-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.btn-icono {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-icono app-icono {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-editar {
+    background: #e5f4ed;
+    color: #007149;
+}
+
+.btn-editar:hover {
+    background: #cfe6d9;
+}
+
+.btn-eliminar {
+    background: #fdecec;
+    color: #bd3434;
+}
+
+.btn-eliminar:hover {
+    background: #f9d6d6;
+}
+
+/* =========================================
+   CARGA, ERROR Y ESTADOS VACÍOS
+========================================= */
+
+.estado {
+    display: flex;
+    min-height: 220px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    color: #68796d;
+    text-align: center;
+}
+
+.estado h3 {
+    margin: 0 0 8px;
+    color: #345642;
+    font-size: 16px;
+}
+
+.estado p {
+    max-width: 400px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.estado-error p {
+    color: #a33c2c;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 14px;
+    border: 3px solid #e4eee5;
+    border-top-color: #007149;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.boton-reintentar {
+    margin-top: 14px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #007149;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-reintentar:hover {
+    background: #008457;
+}
+
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* =========================================
+   PAGINACIÓN
+========================================= */
+
+.tabla-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 20px;
+    border-top: 1px solid #e8eee8;
+    background: #fff;
+}
+
+.rango-texto {
+    color: #68796d;
+    font-size: 13px;
+}
+
+.paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-pagina {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid #dde7e0;
+    border-radius: 7px;
+    background: #fff;
+    color: #526b60;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-pagina:hover:not(:disabled) {
+    border-color: #007149;
+    background: #e5f4ed;
+    color: #007149;
+}
+
+.btn-pagina:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagina-actual {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid #007149;
+    border-radius: 7px;
+    background: #007149;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* =========================================
+   MODAL DE ELIMINACIÓN
+========================================= */
+
+.modal-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(17, 24, 39, 0.45);
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    pointer-events: none;
+}
+
+.modal-caja {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
+}
+
+.modal-chico {
+    max-width: 440px;
+}
+
+.modal-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #e8eee8;
+}
+
+.modal-cab h2 {
+    margin: 0;
+    color: #14241b;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.modal-cuerpo {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+.modal-cuerpo .aviso {
+    margin-bottom: 16px;
+}
+
+.modal-pie {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid #e8eee8;
+}
+
+.texto-eliminar {
+    margin: 0 0 14px;
+    color: #3d5448;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.btn-secundario,
+.btn-peligro {
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-secundario {
+    border: 1px solid #dde7e0;
+    background: #fff;
+    color: #3f5a49;
+}
+
+.btn-secundario:hover:not(:disabled) {
+    background: #f4f8f5;
+}
+
+.btn-peligro {
+    border: none;
+    background: #b3261e;
+    color: #fff;
+}
+
+.btn-peligro:hover:not(:disabled) {
+    background: #9c1f18;
+}
+
+.btn-secundario:disabled,
+.btn-peligro:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+    .admin-page {
+        padding: 18px 14px 34px;
+    }
+
+    .admin-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-nuevo {
+        align-self: flex-start;
+    }
+
+    .controles-filtros {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .filtros-tipo {
+        margin-bottom: 0;
+    }
+
+    .filtros-tipo button {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .buscador {
+        width: 100%;
+        margin-bottom: 18px;
+    }
+
+    .buscador input {
+        width: 100%;
+    }
+
+    .tabla-pie {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .rango-texto {
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+    }
+}

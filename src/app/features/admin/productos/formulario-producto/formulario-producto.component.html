@@ -1,0 +1,398 @@
+
+<section class="formulario-page">
+
+    <!-- ENCABEZADO -->
+    <header class="formulario-header">
+
+        <div class="header-texto">
+            <h1>{{ esEdicion ? 'Editar producto' : 'Nuevo Producto' }}</h1>
+            <p class="subtitulo">
+                {{ esEdicion
+                    ? 'Actualiza la información del producto del vivero.'
+                    : 'Registra una planta o accesorio en el catálogo del vivero.' }}
+            </p>
+        </div>
+
+            <button type="button" class="btn-volver" (click)="cancelar()">
+                    <span class="flecha-volver" aria-hidden="true">←</span>
+                    Volver
+            </button>
+        </header>
+
+    @if (cargando()) {
+
+        <div class="estado-carga">
+            <div class="spinner"></div>
+            <p>Cargando información del producto...</p>
+        </div>
+
+    } @else {
+
+        <form class="formulario-form" (ngSubmit)="guardar()" novalidate>
+
+            <!-- TARJETA DE INFORMACIÓN -->
+            <section class="formulario-card">
+
+                <div class="card-titulo">
+                    <app-icono nombre="planta" />
+                    <h2>Información del producto</h2>
+                </div>
+
+                @if (errorFormulario()) {
+                    <div class="aviso aviso-error" role="alert">
+                        <app-icono nombre="alerta" />
+                        {{ errorFormulario() }}
+                    </div>
+                }
+
+                <div class="formulario-layout">
+
+                    <!-- COLUMNA IZQUIERDA -->
+                    <div class="columna-datos">
+
+                        <!-- TIPO -->
+                        <div class="campo-fila">
+                            <label for="tipo">
+                                <span class="campo-icono">◆</span>
+                                <span>Tipo <b>*</b></span>
+                            </label>
+
+                            <select
+                                id="tipo"
+                                name="tipo"
+                                [(ngModel)]="form.tipo"
+                                [disabled]="esEdicion"
+                                required>
+                                <option value="planta">Planta</option>
+                                <option value="accesorio">Accesorio</option>
+                            </select>
+                        </div>
+
+                        <!-- NOMBRE -->
+                        <div class="campo-fila">
+                            <label for="nombre">
+                                <span class="campo-icono">♧</span>
+                                <span>Nombre <b>*</b></span>
+                            </label>
+
+                            <input
+                                id="nombre"
+                                type="text"
+                                name="nombre"
+                                [(ngModel)]="form.nombre"
+                                placeholder="Nombre del producto"
+                                maxlength="120"
+                                required>
+                        </div>
+
+                        <!-- PRECIO -->
+                        <div class="campo-fila">
+                            <label for="precio">
+                                <span class="campo-icono">$</span>
+                                <span>Precio <b>*</b></span>
+                            </label>
+
+                            <input
+                                id="precio"
+                                type="number"
+                                name="precio"
+                                [(ngModel)]="form.precio"
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                                required>
+                        </div>
+
+                        <!-- DATOS DE PLANTA -->
+                        @if (form.tipo === 'planta') {
+
+                            <div class="campo-fila">
+                                <label for="ubicacion">
+                                    <span class="campo-icono">⚙</span>
+                                    <span>Ubicación</span>
+                                </label>
+
+                                <select
+                                    id="ubicacion"
+                                    name="ubicacion"
+                                    [(ngModel)]="form.ubicacion"
+                                    required>
+
+                                    @if (form.ubicacion &&
+                                        !['Interior', 'Exterior', 'Interior y exterior'].includes(form.ubicacion)) {
+                                        <option [value]="form.ubicacion">
+                                            {{ form.ubicacion }}
+                                        </option>
+                                    }
+
+                                    <option value="">—</option>
+                                    <option value="Interior">Interior</option>
+                                    <option value="Exterior">Exterior</option>
+                                    <option value="Interior y exterior">Interior y exterior</option>
+                                </select>
+                            </div>
+
+                            <div class="campo-fila">
+                                <label for="suelo">
+                                    <span class="campo-icono">▲</span>
+                                    <span>Suelo</span>
+                                </label>
+
+                                <select
+                                    id="suelo"
+                                    name="suelo"
+                                    [(ngModel)]="form.suelo"
+                                    required>
+
+                                    @if (form.suelo &&
+                                        !['Arenoso', 'Arcilloso', 'Franco', 'Humífero', 'Húmedo', 'Bien drenado'].includes(form.suelo)) {
+                                        <option [value]="form.suelo">
+                                            {{ form.suelo }}
+                                        </option>
+                                    }
+
+                                    <option value="">—</option>
+                                    <option value="Arenoso">Arenoso</option>
+                                    <option value="Arcilloso">Arcilloso</option>
+                                    <option value="Franco">Franco</option>
+                                    <option value="Humífero">Humífero</option>
+                                    <option value="Húmedo">Húmedo</option>
+                                    <option value="Bien drenado">Bien drenado</option>
+                                </select>
+                            </div>
+
+                            <div class="campo-fila">
+                                <label for="riego">
+                                    <span class="campo-icono">♨</span>
+                                    <span>Riego</span>
+                                </label>
+
+                                <select
+                                    id="riego"
+                                    name="riego"
+                                    [(ngModel)]="form.riego"
+                                    required>
+
+                                    @if (form.riego &&
+                                        !['Escaso', 'Moderado', 'Frecuente', 'Abundante'].includes(form.riego)) {
+                                        <option [value]="form.riego">
+                                            {{ form.riego }}
+                                        </option>
+                                    }
+
+                                    <option value="">—</option>
+                                    <option value="Escaso">Escaso</option>
+                                    <option value="Moderado">Moderado</option>
+                                    <option value="Frecuente">Frecuente</option>
+                                    <option value="Abundante">Abundante</option>
+                                </select>
+                            </div>
+
+                            <div class="campo-fila">
+                                <label for="area">
+                                    <span class="campo-icono">▥</span>
+                                    <span>Área que ocupa</span>
+                                </label>
+
+                                <input
+                                    id="area"
+                                    type="number"
+                                    name="area"
+                                    [(ngModel)]="form.area"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="Área en m²"
+                                    required>
+                            </div>
+
+                            <div class="campo-fila">
+                                <label for="proposito">
+                                    <span class="campo-icono">◎</span>
+                                    <span>Propósito</span>
+                                </label>
+
+                                <select
+                                    id="proposito"
+                                    name="proposito"
+                                    [(ngModel)]="form.proposito"
+                                    required>
+
+                                    @if (form.proposito &&
+                                        !['Ornamental', 'Decoración', 'Sombra', 'Medicinal', 'Alimenticio', 'Cercado natural'].includes(form.proposito)) {
+                                        <option [value]="form.proposito">
+                                            {{ form.proposito }}
+                                        </option>
+                                    }
+
+                                    <option value="">—</option>
+                                    <option value="Ornamental">Ornamental</option>
+                                    <option value="Decoración">Decoración</option>
+                                    <option value="Sombra">Sombra</option>
+                                    <option value="Medicinal">Medicinal</option>
+                                    <option value="Alimenticio">Alimenticio</option>
+                                    <option value="Cercado natural">Cercado natural</option>
+                                </select>
+                            </div>
+
+                        }
+
+                        <!-- DATOS DE ACCESORIO -->
+                        @if (form.tipo === 'accesorio') {
+
+                            <div class="campo-fila">
+                                <label for="tamano">
+                                    <span class="campo-icono">◆</span>
+                                    <span>Tamaño</span>
+                                </label>
+
+                                <input
+                                    id="tamano"
+                                    type="text"
+                                    name="tamano"
+                                    [(ngModel)]="form.tamano"
+                                    placeholder="Ej. Pequeño, mediano o grande"
+                                    maxlength="100"
+                                    required>
+                            </div>
+
+                        }
+
+                        <!-- DISPONIBILIDAD -->
+                        <div class="disponibilidad">
+
+                            <div class="disponibilidad-texto">
+                                <div class="disponibilidad-titulo">
+                                    <span class="disponibilidad-icono"></span>
+                                    <strong>Disponibilidad</strong>
+                                </div>
+
+                                <p>
+                                    Controla si el producto está visible para los clientes.
+                                </p>
+                            </div>
+
+                            <label class="switch-disponibilidad">
+
+                                <span>
+                                    {{ form.activo ? 'Activo' : 'Inactivo' }}
+                                </span>
+
+                                <input
+                                    type="checkbox"
+                                    name="activo"
+                                    [(ngModel)]="form.activo">
+
+                                <span class="switch-slider"></span>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <!-- COLUMNA DERECHA -->
+                    <aside class="columna-imagen">
+
+                        <!-- VISTA PREVIA -->
+                        <div class="imagen-preview">
+
+                            @if (vistaPrevia) {
+
+                                <img
+                                    [src]="vistaPrevia"
+                                    alt="Vista previa del producto">
+
+                            } @else {
+
+                                <div class="imagen-placeholder">
+                                    <span class="imagen-simbolo">▧</span>
+                                </div>
+
+                            }
+
+                        </div>
+
+                        <!-- ELEGIR IMAGEN -->
+                        <label for="imagen" class="btn-elegir-imagen">
+                            <app-icono nombre="subir" />
+                            Elegir imagen
+                        </label>
+
+                        <input
+                            id="imagen"
+                            class="input-archivo"
+                            type="file"
+                            accept="image/jpeg,image/png,image/gif,image/webp"
+                            (change)="seleccionarImagen($event)">
+
+                        @if (vistaPrevia) {
+                            <button
+                                type="button"
+                                class="btn-quitar-imagen"
+                                (click)="quitarImagen()">
+
+                                <app-icono nombre="papelera" />
+                                Quitar imagen
+                            </button>
+                        }
+
+                        @if (mensajeImagen()) {
+                            <p class="mensaje-imagen">
+                                {{ mensajeImagen() }}
+                            </p>
+                        }
+
+                        <!-- DESCRIPCIÓN -->
+                        <div class="campo-descripcion">
+                            <label for="descripcion">Descripción</label>
+
+                            <textarea
+                                id="descripcion"
+                                name="descripcion"
+                                [(ngModel)]="form.descripcion"
+                                maxlength="1000"
+                                required></textarea>
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </section>
+
+            <!-- BOTONES -->
+            <footer class="formulario-footer">
+
+                <button
+                    type="button"
+                    class="btn-cancelar"
+                    [disabled]="guardando()"
+                    (click)="cancelar()">
+
+                    <span class="simbolo-cerrar">×</span>
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn-guardar"
+                    [disabled]="guardando() || cargando()">
+
+                    @if (guardando()) {
+                        <span class="spinner-boton"></span>
+                        Guardando...
+                    } @else {
+                        <app-icono nombre="guardar" />
+                        {{ esEdicion ? 'Guardar cambios' : 'Crear producto' }}
+                    }
+
+                </button>
+
+            </footer>
+
+        </form>
+
+    }
+
+</section>

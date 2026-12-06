@@ -1,0 +1,395 @@
+<section class="admin-page">
+
+    <!-- ENCABEZADO -->
+    <header class="admin-header">
+
+        <div class="header-left">
+            <h1>Gestión de Usuarios</h1>
+
+            <p class="subtitulo">
+                Administra las cuentas de administradores, trabajadores y clientes del vivero.
+            </p>
+        </div>
+
+        <a
+            class="btn-nuevo"
+            routerLink="/admin/usuarios/nuevo">
+
+            <app-icono nombre="mas" />
+            Nuevo usuario
+
+        </a>
+
+    </header>
+
+    <!-- AVISOS -->
+    @if (mensaje()) {
+
+        <div class="aviso aviso-ok" role="status">
+            {{ mensaje() }}
+        </div>
+
+    }
+
+    <!-- FILTROS Y BUSCADOR -->
+    <div class="controles-filtros">
+
+        <div class="filtros-tipo">
+
+            <button
+                type="button"
+                [class.activo]="rolSeleccionado() === ''"
+                (click)="seleccionarRol('')">
+
+                Todos
+
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="rolSeleccionado() === 'administrador'"
+                (click)="seleccionarRol('administrador')">
+
+                Administradores
+
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="rolSeleccionado() === 'trabajador'"
+                (click)="seleccionarRol('trabajador')">
+
+                Trabajadores
+
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="rolSeleccionado() === 'cliente'"
+                (click)="seleccionarRol('cliente')">
+
+                Clientes
+
+            </button>
+
+        </div>
+
+        <!-- BUSCADOR -->
+        <form
+            class="buscador"
+            role="search"
+            (submit)="buscar($event)">
+
+            <input
+                type="text"
+                name="busqueda"
+                placeholder="Buscar por nombre o usuario..."
+                aria-label="Buscar usuarios"
+                autocomplete="off"
+                [value]="textoBusqueda()"
+                (input)="escribirBusqueda($event)">
+
+            <app-icono
+                class="icono-buscar"
+                nombre="buscar" />
+
+        </form>
+
+    </div>
+
+    <!-- TABLA -->
+    <section class="tabla-bloque">
+
+        @if (cargando()) {
+
+            <div class="estado">
+
+                <div class="spinner"></div>
+
+                <p>Cargando usuarios...</p>
+
+            </div>
+
+        } @else if (error()) {
+
+            <div class="estado estado-error">
+
+                <h3>No pudimos cargar los usuarios</h3>
+
+                <p>{{ error() }}</p>
+
+                <button
+                    type="button"
+                    class="boton-reintentar"
+                    (click)="cargarUsuarios()">
+
+                    Intentar nuevamente
+
+                </button>
+
+            </div>
+
+        } @else if (visibles().length === 0) {
+
+            <div class="estado">
+
+                <h3>No se encontraron usuarios</h3>
+
+                <p>
+                    @if (textoBusqueda().trim() || rolSeleccionado() !== '') {
+
+                        No hay usuarios que coincidan con los filtros actuales.
+
+                    } @else {
+
+                        Todavía no hay usuarios registrados. Puedes crear el primero con el botón Nuevo usuario.
+
+                    }
+                </p>
+
+            </div>
+
+        } @else {
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla-usuarios">
+
+                    <caption class="solo-lectores">
+                        Usuarios registrados en el vivero
+                    </caption>
+
+                    <thead>
+
+                        <tr>
+                            <th>NOMBRE</th>
+                            <th>USUARIO</th>
+                            <th>TELÉFONO</th>
+                            <th>DETALLES</th>
+                            <th>ROL</th>
+                            <th>ACCIONES</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (u of usuariosPaginados(); track u.id_usuario) {
+
+                            <tr>
+
+                                <!-- NOMBRE -->
+                                <td class="nombre">
+                                    {{ nombreCompleto(u) }}
+                                </td>
+
+                                <!-- USUARIO -->
+                                <td class="usuario">
+                                    {{ u.usuario }}
+                                </td>
+
+                                <!-- TELÉFONO -->
+                                <td class="telefono">
+                                    {{ u.telefono || '—' }}
+                                </td>
+
+                                <!-- DETALLES -->
+                                <td class="detalles">
+
+                                    <ul>
+
+                                        @for (d of detalles(u); track d.etiqueta) {
+
+                                            <li>
+                                                <span>{{ d.etiqueta }}:</span>
+                                                {{ d.valor }}
+                                            </li>
+
+                                        }
+
+                                    </ul>
+
+                                </td>
+
+                                <!-- ROL -->
+                                <td>
+
+                                    <span
+                                        class="tag"
+                                        [class.tag-administrador]="u.rol === 'administrador'"
+                                        [class.tag-trabajador]="u.rol === 'trabajador'"
+                                        [class.tag-cliente]="u.rol === 'cliente'">
+
+                                        {{ etiquetaRol(u.rol) }}
+
+                                    </span>
+
+                                </td>
+
+                                <!-- ACCIONES -->
+                                <td>
+
+                                    <div class="celda-acciones">
+
+                                        <a
+                                            class="btn-icono btn-editar"
+                                            [routerLink]="['/admin/usuarios/editar', u.id_usuario]"
+                                            [attr.aria-label]="'Editar a ' + nombreCompleto(u)"
+                                            title="Editar">
+
+                                            <app-icono nombre="editar" />
+
+                                        </a>
+
+                                        <button
+                                            type="button"
+                                            class="btn-icono btn-eliminar"
+                                            [disabled]="esMiCuenta(u)"
+                                            [attr.aria-label]="'Eliminar a ' + nombreCompleto(u)"
+                                            [title]="esMiCuenta(u) ? 'No puedes eliminar tu propia cuenta' : 'Eliminar'"
+                                            (click)="pedirEliminar(u)">
+
+                                            <app-icono nombre="papelera" />
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PIE DE TABLA / PAGINACIÓN -->
+            @if (visibles().length > usuariosPorPagina) {
+
+                <div class="tabla-pie">
+
+                    <span class="rango-texto">
+
+                        Mostrando {{ rangoDesde() }}–{{ rangoHasta() }}
+                        de {{ visibles().length }} usuarios
+
+                    </span>
+
+                    <div class="paginacion">
+
+                        <button
+                            type="button"
+                            class="btn-pagina"
+                            [disabled]="paginaActual() <= 1"
+                            (click)="paginaAnterior()"
+                            aria-label="Página anterior">
+
+                            ‹
+
+                        </button>
+
+                        <span class="pagina-actual">
+                            {{ paginaActual() }}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="btn-pagina"
+                            [disabled]="paginaActual() >= totalPaginas()"
+                            (click)="paginaSiguiente()"
+                            aria-label="Página siguiente">
+
+                            ›
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            }
+
+        }
+
+    </section>
+
+</section>
+
+<!-- CONFIRMAR ELIMINACIÓN -->
+@if (usuarioAEliminar(); as eliminar) {
+
+    <div class="modal-fondo"></div>
+
+    <div
+        class="modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="titulo-eliminar">
+
+        <div class="modal-caja modal-chico">
+
+            <header class="modal-cab">
+
+                <h2 id="titulo-eliminar">
+                    ¿Eliminar usuario?
+                </h2>
+
+            </header>
+
+            <div class="modal-cuerpo">
+
+                <p class="texto-eliminar">
+
+                    Se eliminará la cuenta de
+
+                    <strong>{{ nombreCompleto(eliminar) }}</strong>
+
+                    ({{ eliminar.usuario }}).
+
+                    Esta acción no se puede deshacer.
+
+                </p>
+
+                @if (errorEliminar()) {
+
+                    <div class="aviso aviso-error" role="alert">
+                        {{ errorEliminar() }}
+                    </div>
+
+                }
+
+            </div>
+
+            <footer class="modal-pie">
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    [disabled]="eliminando()"
+                    (click)="cancelarEliminar()">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-peligro"
+                    [disabled]="eliminando()"
+                    (click)="confirmarEliminar()">
+
+                    {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
+
+                </button>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+}
