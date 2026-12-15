@@ -10,6 +10,10 @@ import { Router } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { IconoComponent } from '../../../../shared/icono/icono.component';
+import {
+    SeccionDetalle,
+    VentanaDetalleComponent
+} from '../../../../shared/ventana-detalle/ventana-detalle.component';
 
 type TipoProducto = 'planta' | 'accesorio';
 type FiltroTipo = '' | TipoProducto;
@@ -53,7 +57,7 @@ interface ProductoResponse {
 @Component({
     selector: 'app-productos-admin',
     standalone: true,
-    imports: [IconoComponent],
+    imports: [IconoComponent, VentanaDetalleComponent],
     templateUrl: './productos-admin.component.html',
     styleUrl: './productos-admin.component.css'
 })
@@ -580,40 +584,52 @@ export class ProductosAdminComponent implements OnInit {
         return limpio === '' ? '—' : limpio;
     }
 
-    detalles(
+    private detalles(
         producto: ProductoAdmin
     ): { etiqueta: string; valor: string }[] {
 
         if (producto.tipo === 'accesorio') {
-
             return [
-                {
-                    etiqueta: 'Tamaño',
-                    valor: this.valor(producto.accesorio?.tamano)
-                }
+                { etiqueta: 'Tamaño', valor: this.valor(producto.accesorio?.tamano) }
             ];
         }
 
         return [
+            { etiqueta: 'Ubicación', valor: this.valor(producto.planta?.ubicacion) },
+            { etiqueta: 'Suelo', valor: this.valor(producto.planta?.suelo) },
+            { etiqueta: 'Riego', valor: this.valor(producto.planta?.riego) },
+            { etiqueta: 'Área', valor: this.valor(producto.planta?.area) },
+            { etiqueta: 'Propósito', valor: this.valor(producto.planta?.proposito) }
+        ];
+    }
+
+    // =====================================================
+    // VER DETALLE
+    // =====================================================
+
+    productoVisto = signal<ProductoAdmin | null>(null);
+
+    verDetalle(producto: ProductoAdmin): void {
+        this.productoVisto.set(producto);
+    }
+
+    cerrarDetalle(): void {
+        this.productoVisto.set(null);
+    }
+
+    seccionesDetalle(producto: ProductoAdmin): SeccionDetalle[] {
+        return [
             {
-                etiqueta: 'Ubicación',
-                valor: this.valor(producto.planta?.ubicacion)
+                titulo: 'Información general',
+                campos: [
+                    { etiqueta: 'Precio', valor: `$${this.formatearPrecio(producto.precio)}` },
+                    { etiqueta: 'Estado', valor: producto.activo ? 'Activo' : 'Inactivo' },
+                    { etiqueta: 'Descripción', valor: this.valor(producto.descripcion), ancho: true }
+                ]
             },
             {
-                etiqueta: 'Suelo',
-                valor: this.valor(producto.planta?.suelo)
-            },
-            {
-                etiqueta: 'Riego',
-                valor: this.valor(producto.planta?.riego)
-            },
-            {
-                etiqueta: 'Área',
-                valor: this.valor(producto.planta?.area)
-            },
-            {
-                etiqueta: 'Propósito',
-                valor: this.valor(producto.planta?.proposito)
+                titulo: producto.tipo === 'planta' ? 'Cuidados de la planta' : 'Detalles del accesorio',
+                campos: this.detalles(producto)
             }
         ];
     }

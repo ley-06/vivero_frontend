@@ -1,0 +1,371 @@
+/* Panel lateral compartido por "Mi carrito" y "Mis servicios". */
+
+/* ===== CARRITO LATERAL ===== */
+.carrito-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(17, 24, 39, 0.45);
+}
+
+.carrito-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10001;
+    width: min(400px, 100%);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== ENCABEZADO DEL CARRITO ===== */
+.carrito-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e8eee8;
+}
+
+.carrito-header h2 {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #14241b;
+}
+
+.carrito-volver {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #f0f5f0;
+    color: #3f5a49;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.carrito-volver:hover {
+    background: #e3ede5;
+}
+
+.carrito-spacer {
+    width: 70px;
+    flex-shrink: 0;
+}
+
+/* ===== CUERPO DEL CARRITO ===== */
+.carrito-cuerpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 20px 16px;
+}
+
+.carrito-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    text-align: center;
+    color: #829087;
+}
+
+.carrito-vacio app-icono {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    color: #9bb8a6;
+}
+
+.carrito-vacio h3 {
+    margin: 14px 0 6px;
+    color: #345642;
+}
+
+.carrito-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #e8eee8;
+}
+
+.carrito-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.carrito-nombre {
+    font-size: 14px;
+    color: #14241b;
+}
+
+.carrito-quitar {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: #f9eeee;
+    color: #9a5a50;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.carrito-detalle {
+    margin-top: 10px;
+}
+
+.carrito-unitario {
+    font-size: 12px;
+    color: #829087;
+}
+
+.control-cantidad {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.control-cantidad button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #dfe9e0;
+    border-radius: 50%;
+    background: #fff;
+    color: #007149;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.control-cantidad input {
+    width: 42px;
+    height: 28px;
+    text-align: center;
+    border: 1px solid #dfe9e0;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.carrito-subtotal {
+    font-size: 13px;
+    color: #007149;
+}
+
+/* ===== ENTREGA ===== */
+.entrega-seccion {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid #e1e9e1;
+    border-radius: 12px;
+    background: #f7faf7;
+}
+
+.entrega-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #14241b;
+    cursor: pointer;
+}
+
+.entrega-check input {
+    width: 17px;
+    height: 17px;
+    accent-color: #007149;
+    cursor: pointer;
+}
+
+.formulario-entrega {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.campo-entrega {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.campo-entrega label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #405b49;
+}
+
+.campo-entrega input,
+.campo-entrega select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 11px;
+    border: 1px solid #dfe8df;
+    border-radius: 8px;
+    background: #fff;
+    color: #354a3c;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.campo-entrega input:focus,
+.campo-entrega select:focus {
+    border-color: #007149;
+    box-shadow: 0 0 0 3px rgba(0, 113, 73, 0.1);
+}
+
+.entrega-dos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.error-carrito {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 12px;
+}
+
+/* ===== PIE DEL CARRITO ===== */
+.carrito-pie {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 16px 20px 20px;
+    border-top: 1px solid #e8eee8;
+}
+
+.carrito-linea {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #718077;
+}
+
+.carrito-linea strong {
+    color: #3f5a49;
+}
+
+.carrito-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 0 6px;
+}
+
+.carrito-total span {
+    font-size: 15px;
+    font-weight: 700;
+    color: #14241b;
+}
+
+.carrito-total strong {
+    font-size: 22px;
+    color: #007149;
+}
+
+.boton-comprar,
+.boton-vaciar {
+    width: 100%;
+    min-height: 42px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.boton-comprar {
+    border: 1px solid #00633f;
+    background: linear-gradient(180deg, #00784f 0%, #00633f 100%);
+    color: #fff;
+}
+
+.boton-comprar:hover:not(:disabled) {
+    background: linear-gradient(180deg, #008457 0%, #006b44 100%);
+}
+
+.boton-vaciar {
+    border: 1px solid #e1e9e1;
+    background: #fff;
+    color: #718077;
+}
+
+.boton-vaciar:hover:not(:disabled) {
+    border-color: #c98b82;
+    color: #9a5148;
+}
+
+.boton-comprar:disabled,
+.boton-vaciar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.carrito-categoria {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: #829087;
+}
+
+.campo-entrega textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid #dfe8df;
+    border-radius: 8px;
+    color: #354a3c;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    resize: vertical;
+}
+
+.campo-entrega textarea:focus {
+    border-color: #007149;
+    box-shadow: 0 0 0 3px rgba(0, 113, 73, 0.1);
+}
+
+.entrega-titulo {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #14241b;
+}
+
+.exito-carrito {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border: 1px solid #bbe5cf;
+    border-radius: 9px;
+    background: #ecf9f2;
+    color: #005f3d;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .entrega-dos {
+        grid-template-columns: 1fr;
+    }
+
+    .carrito-panel {
+        width: 100%;
+    }
+}

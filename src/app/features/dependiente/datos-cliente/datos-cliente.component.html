@@ -1,0 +1,58 @@
+<section class="entrega-seccion">
+    <h3 class="entrega-titulo">Datos del cliente</h3>
+
+    <div class="formulario-entrega">
+
+        <div class="tipos" role="radiogroup" aria-label="Tipo de cliente">
+            <button type="button" role="radio" [attr.aria-checked]="datos.tipo === 'registrado'"
+                    (click)="cambiarTipo('registrado')">Cliente registrado</button>
+            <button type="button" role="radio" [attr.aria-checked]="datos.tipo === 'nuevo'"
+                    (click)="cambiarTipo('nuevo')">Cliente nuevo</button>
+        </div>
+
+        @if (datos.tipo === 'registrado') {
+            <div class="campo-entrega">
+                <label for="clienteRegistrado">Cliente</label>
+                <select id="clienteRegistrado" [ngModel]="datos.id_usuario" (ngModelChange)="elegirCliente($event)">
+                    <option value="">Selecciona un cliente</option>
+                    @for (c of clientes(); track c.id_usuario) {
+                        <option [value]="c.id_usuario">{{ nombre(c.usuario) }}{{ c.ci ? ' · ' + c.ci : '' }}</option>
+                    }
+                </select>
+                @if (error()) {
+                    <small role="alert">{{ error() }}</small>
+                }
+            </div>
+        }
+
+        <div class="entrega-dos">
+            <div class="campo-entrega">
+                <label for="clienteNombre">Nombre</label>
+                <input id="clienteNombre" maxlength="60" [(ngModel)]="datos.nombre">
+            </div>
+            <div class="campo-entrega">
+                <label for="clienteApellidos">Apellidos</label>
+                <input id="clienteApellidos" maxlength="100" [(ngModel)]="datos.apellidos">
+            </div>
+            <div class="campo-entrega">
+                <label for="clienteCi">Carné</label>
+                <input id="clienteCi" inputmode="numeric" maxlength="11" [(ngModel)]="datos.ci">
+            </div>
+            <div class="campo-entrega">
+                <label for="clienteTelefono">Teléfono</label>
+                <input id="clienteTelefono" inputmode="numeric" maxlength="8" [(ngModel)]="datos.telefono">
+            </div>
+        </div>
+
+        <div class="campo-entrega">
+            <label for="clienteDireccion">Dirección</label>
+            <input id="clienteDireccion" maxlength="255" [(ngModel)]="datos.direccion">
+        </div>
+
+        <small class="nota">
+            {{ datos.tipo === 'nuevo'
+                ? 'No hace falta crear usuario ni contraseña: sus datos quedan en la solicitud.'
+                : 'Lo que cambies aquí vale para esta solicitud; no modifica su perfil.' }}
+        </small>
+    </div>
+</section>

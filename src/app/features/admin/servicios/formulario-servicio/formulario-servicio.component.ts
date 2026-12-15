@@ -1,5 +1,4 @@
 
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import {
     FormBuilder,
@@ -16,6 +15,7 @@ import {
 
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { IconoComponent } from '../../../../shared/icono/icono.component';
 
 type TipoServicio =
     | 'poda'
@@ -43,12 +43,15 @@ interface RespuestaServicio {
     selector: 'app-formulario-servicio',
     standalone: true,
     imports: [
-        CommonModule,
         ReactiveFormsModule,
-        RouterLink
+        RouterLink,
+        IconoComponent
     ],
     templateUrl: './formulario-servicio.component.html',
-    styleUrl: './formulario-servicio.component.css'
+    styleUrls: [
+        '../../usuarios/formulario-usuario/formulario-usuario.component.css',
+        './formulario-servicio.component.css'
+    ]
 })
 export class FormularioServicioComponent implements OnInit {
 
@@ -84,7 +87,7 @@ export class FormularioServicioComponent implements OnInit {
                 Validators.required,
                 Validators.maxLength(150)
             ]],
-            costo: [0, [
+            costo: [null as number | null, [
                 Validators.required,
                 Validators.min(0)
             ]],
@@ -194,8 +197,10 @@ export class FormularioServicioComponent implements OnInit {
             return;
         }
 
-        if (this.form.invalid) {
-            this.form.markAllAsTouched();
+        const problema = this.validar();
+
+        if (problema) {
+            this.error = problema;
             return;
         }
 
@@ -229,8 +234,10 @@ export class FormularioServicioComponent implements OnInit {
                 this.enviando = false;
 
                 this.router.navigate(['/admin/servicios'], {
-                    queryParams: {
-                        actualizado: this.esEdicion ? '1' : '0'
+                    state: {
+                        mensaje: this.esEdicion
+                            ? 'Servicio actualizado correctamente.'
+                            : 'Servicio creado correctamente.'
                     }
                 });
             },
@@ -245,39 +252,22 @@ export class FormularioServicioComponent implements OnInit {
         });
     }
 
-    cancelar(): void {
-        this.router.navigate(['/admin/servicios']);
-    }
+    // Un solo aviso arriba, como en el formulario de usuario.
+    private validar(): string {
+        const { nombre, costo } = this.form.getRawValue();
 
-    esInvalido(campo: string): boolean {
-        const control = this.form.get(campo);
-
-        return !!(
-            control &&
-            control.invalid &&
-            (control.dirty || control.touched)
-        );
-    }
-
-    mensajeError(campo: string): string {
-        const control = this.form.get(campo);
-
-        if (!control || !control.errors) {
-            return '';
+        if (!String(nombre ?? '').trim()) {
+            return 'El nombre del servicio es obligatorio.';
         }
 
-        if (control.errors['required']) {
-            return 'Este campo es obligatorio';
+        if (String(nombre).trim().length > 150) {
+            return 'El nombre no puede superar los 150 caracteres.';
         }
 
-        if (control.errors['min']) {
-            return 'El valor debe ser mayor o igual a 0';
+        if (costo === null || costo === '' || !(Number(costo) >= 0)) {
+            return 'Escribe un costo válido (0 o mayor).';
         }
 
-        if (control.errors['maxlength']) {
-            return 'Máximo 150 caracteres';
-        }
-
-        return 'Valor no válido';
+        return '';
     }
 }

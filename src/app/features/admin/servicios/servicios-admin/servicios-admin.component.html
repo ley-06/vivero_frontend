@@ -2,7 +2,7 @@
 <section class="admin-page">
   <header class="admin-header">
     <div class="header-left">
-      <h1>Gestión de servicios</h1>
+      <h1>Gestión de Servicios</h1>
       <p class="subtitulo">Administra el catálogo de servicios del vivero.</p>
     </div>
 
@@ -140,9 +140,7 @@
                   {{ nombreSinSeed(servicio.nombre) }}
                 </td>
 
-                <td
-                  class="descripcion"
-                  [title]="servicio.descripcion || 'Sin descripción'">
+                <td class="descripcion">
                   {{ descripcionCorta(servicio.descripcion) }}
                 </td>
 
@@ -187,6 +185,15 @@
 
                 <td>
                   <div class="acciones">
+                    <button
+                      type="button"
+                      class="btn-icono btn-ver"
+                      title="Ver servicio"
+                      [attr.aria-label]="'Ver detalle de ' + nombreSinSeed(servicio.nombre)"
+                      (click)="verDetalle(servicio)">
+                      <app-icono nombre="ojo" />
+                    </button>
+
                     <button
                       type="button"
                       class="btn-icono btn-editar"
@@ -295,4 +302,13 @@
       </div>
     </section>
   </div>
+}
+
+@if (servicioVisto(); as visto) {
+  <app-ventana-detalle
+    [titulo]="nombreSinSeed(visto.nombre)"
+    [subtitulo]="'Servicio de ' + etiquetaTipo(visto.tipo).toLowerCase()"
+    icono="servicios"
+    [secciones]="seccionesDetalle(visto)"
+    (cerrar)="cerrarDetalle()" />
 }

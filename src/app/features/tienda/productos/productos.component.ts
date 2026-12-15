@@ -8,6 +8,8 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
 import { IconoComponent } from '../../../shared/icono/icono.component';
+import { errorAgenda } from '../../../shared/agenda/agenda';
+import { SelectorAgendaComponent } from '../../../shared/agenda/selector-agenda.component';
 
 interface Producto {
     id_producto: number;
@@ -75,10 +77,14 @@ type CategoriaProducto = 'todos' | 'planta' | 'accesorio';
         CommonModule,
         FormsModule,
         RouterLink,
-        IconoComponent
+        IconoComponent,
+        SelectorAgendaComponent
     ],
     templateUrl: './productos.component.html',
-    styleUrls: ['./productos.component.css']
+    styleUrls: [
+        './productos.component.css',
+        '../../../shared/panel-lateral/panel-lateral.css'
+    ]
 })
 export class ProductosComponent implements OnInit {
 
@@ -632,16 +638,6 @@ export class ProductosComponent implements OnInit {
         this.guardarDatosEntrega();
     }
 
-    obtenerFechaMinima(): string {
-        const fecha = new Date();
-
-        const anio = fecha.getFullYear();
-        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-        const dia = String(fecha.getDate()).padStart(2, '0');
-
-        return `${anio}-${mes}-${dia}`;
-    }
-
     validarEntrega(): boolean {
         if (!this.entregaActiva) {
             return true;
@@ -653,19 +649,10 @@ export class ProductosComponent implements OnInit {
 
         const direccion = this.direccionEntrega.trim();
 
-        if (
-            !this.fechaEntrega ||
-            this.fechaEntrega < this.obtenerFechaMinima()
-        ) {
-            this.errorCarrito =
-                'Selecciona una fecha de entrega válida.';
-            return false;
-        }
+        const problemaFecha = errorAgenda(this.fechaEntrega);
 
-        // El negocio no presta servicios los domingos.
-        if (new Date(`${this.fechaEntrega}T00:00:00`).getDay() === 0) {
-            this.errorCarrito =
-                'No hay entregas los domingos. Elige una fecha de lunes a sábado.';
+        if (problemaFecha) {
+            this.errorCarrito = `Fecha de entrega: ${problemaFecha}`;
             return false;
         }
 
@@ -740,12 +727,6 @@ export class ProductosComponent implements OnInit {
             return;
         }
 
-        if (this.entregaActiva) {
-            this.errorCarrito =
-                'La compra con entrega a domicilio todavía no está habilitada. El backend necesita registrar los datos de la solicitud de entrega.';
-            return;
-        }
-
         const items = this.carrito.map(item => ({
             id_producto: item.id,
             cantidad: item.cantidad
@@ -755,7 +736,19 @@ export class ProductosComponent implements OnInit {
 
         this.http.post<CompraResponse>(
             this.comprasUrl,
-            { items }
+            {
+                items,
+                ...(this.entregaActiva && {
+                    entrega: {
+                        id_servicio: Number(this.idServicioEntrega),
+                        fecha_programada: this.fechaEntrega,
+                        nombre_destinatario: this.destinatario.trim().replace(/\s+/g, ' '),
+                        ci_destinatario: this.ciDestinatario,
+                        telefono_destinatario: this.telefonoDestinatario,
+                        direccion_servicio: this.direccionEntrega.trim()
+                    }
+                })
+            }
         ).subscribe({
             next: respuesta => {
                 this.comprando = false;
@@ -769,6 +762,7 @@ export class ProductosComponent implements OnInit {
                     'La compra se registró correctamente.';
 
                 this.entregaActiva = false;
+                this.fechaEntrega = '';
                 this.guardarDatosEntrega();
 
                 this.carritoAbierto = false;

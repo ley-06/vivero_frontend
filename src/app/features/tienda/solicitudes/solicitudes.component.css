@@ -508,3 +508,40 @@
         animation: none;
     }
 }
+
+.btn-cancelar-solicitud {
+    padding: 6px 14px;
+    border: 1px solid #f1d2d0;
+    border-radius: 8px;
+    background: #fff;
+    color: #a33232;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-cancelar-solicitud:hover:not(:disabled) {
+    background: #fdeaea;
+}
+
+.btn-cancelar-solicitud:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.aviso-accion {
+    margin-bottom: 12px;
+    padding: 11px 15px;
+    border: 1px solid #bbe5cf;
+    border-radius: 10px;
+    background: #ecf9f2;
+    color: #005f3d;
+    font-size: 13px;
+}
+
+.aviso-accion.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+}

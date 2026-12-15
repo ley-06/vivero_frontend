@@ -205,7 +205,7 @@
 
 .tabla-servicios {
     width: 100%;
-    min-width: 1000px;
+    min-width: 720px;
     border-collapse: collapse;
     table-layout: auto;
 }
@@ -326,18 +326,17 @@
 }
 
 .estado-texto {
-    font-size: 11px;
+    min-width: 54px;
+    font-size: 12px;
     font-weight: 600;
 }
 
 .estado-activo {
     color: #007149;
-    text-shadow: 0 0 7px rgba(0, 113, 73, 0.30);
 }
 
 .estado-inactivo {
-    color: #007149;
-    text-shadow: 0 0 7px rgba(0, 113, 73, 0.30);
+    color: #737d76;
 }
 
 .interruptor {
@@ -728,4 +727,14 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* Ver detalle */
+.btn-ver {
+    background: #eaf0fb;
+    color: #35558c;
+}
+
+.btn-ver:hover {
+    background: #d9e4f8;
 }

@@ -137,10 +137,9 @@
                     <thead>
                         <tr>
                             <th>IMAGEN</th>
-                            <th>TIPO</th>
                             <th>NOMBRE</th>
                             <th>PRECIO</th>
-                            <th>DETALLES</th>
+                            <th>TIPO</th>
                             <th>ESTADO</th>
                             <th>ACCIONES</th>
                         </tr>
@@ -175,6 +174,16 @@
                                     </div>
                                 </td>
 
+                                <!-- NOMBRE -->
+                                <td class="nombre">
+                                    {{ limpiarNombre(p.nombre) }}
+                                </td>
+
+                                <!-- PRECIO -->
+                                <td class="precio">
+                                    ${{ formatearPrecio(p.precio) }}
+                                </td>
+
                                 <!-- TIPO -->
                                 <td>
                                     <span
@@ -187,29 +196,6 @@
                                     </span>
                                 </td>
 
-                                <!-- NOMBRE -->
-                                <td class="nombre">
-                                    {{ limpiarNombre(p.nombre) }}
-                                </td>
-
-                                <!-- PRECIO -->
-                                <td class="precio">
-                                    ${{ formatearPrecio(p.precio) }}
-                                </td>
-
-                                <!-- DETALLES -->
-                                <td class="detalles">
-                                    <ul>
-                                        @for (d of detalles(p); track d.etiqueta) {
-                                            <li>
-                                                <span>{{ d.etiqueta }}:</span>
-                                                {{ d.valor }}
-                                            </li>
-                                        }
-                                    </ul>
-                                </td>
-
-                                
                                 <!-- ESTADO -->
                                 <td>
                                     <div class="celda-estado">
@@ -242,6 +228,17 @@
                                 <!-- ACCIONES -->
                                 <td>
                                     <div class="celda-acciones">
+
+                                        <button
+                                            type="button"
+                                            class="btn-icono btn-ver"
+                                            [attr.aria-label]="'Ver detalle de ' + limpiarNombre(p.nombre)"
+                                            title="Ver"
+                                            (click)="verDetalle(p)">
+
+                                            <app-icono nombre="ojo" />
+
+                                        </button>
 
                                         <button
                                             type="button"
@@ -383,4 +380,15 @@
 
     </div>
 
+}
+
+<!-- DETALLE -->
+@if (productoVisto(); as visto) {
+    <app-ventana-detalle
+        [titulo]="limpiarNombre(visto.nombre)"
+        [subtitulo]="visto.tipo === 'planta' ? 'Planta' : 'Accesorio'"
+        [imagen]="obtenerImagen(visto)"
+        [icono]="visto.tipo === 'planta' ? 'planta' : 'accesorio'"
+        [secciones]="seccionesDetalle(visto)"
+        (cerrar)="cerrarDetalle()" />
 }

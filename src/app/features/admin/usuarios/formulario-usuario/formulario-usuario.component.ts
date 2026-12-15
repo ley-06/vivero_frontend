@@ -103,7 +103,6 @@ export class FormularioUsuarioComponent implements OnInit {
     form: FormularioUsuario = this.formularioVacio();
 
     // Ids de las fichas (solo al editar)
-    private idCliente: number | null = null;
     private idTrabajador: number | null = null;
 
     private formularioVacio(): FormularioUsuario {
@@ -188,7 +187,14 @@ export class FormularioUsuarioComponent implements OnInit {
                         return;
                     }
 
-                    this.idCliente = usuario.cliente?.id_cliente ?? null;
+                    if (usuario.rol === 'cliente') {
+                        this.router.navigate(['/admin/usuarios'], {
+                            replaceUrl: true,
+                            state: { mensaje: 'Los datos de un cliente solo puede cambiarlos el propio cliente.' }
+                        });
+                        return;
+                    }
+
                     this.idTrabajador = usuario.trabajador?.id_trabajador ?? null;
 
                     const salario = usuario.trabajador?.salario_mensual;
@@ -309,8 +315,8 @@ export class FormularioUsuarioComponent implements OnInit {
         const hayContrasena = f.contrasena !== '' || f.confirmar !== '';
 
         if (!this.editando() || hayContrasena) {
-            if (f.contrasena.length < 6 || f.contrasena.length > 15) {
-                return 'La contraseña debe tener entre 6 y 15 caracteres.';
+            if (f.contrasena.length < 8 || f.contrasena.length > 72) {
+                return 'La contraseña debe tener entre 8 y 72 caracteres.';
             }
 
             if (f.contrasena !== f.confirmar) {
@@ -452,17 +458,7 @@ export class FormularioUsuarioComponent implements OnInit {
                 switchMap(respuesta => {
                     const mensaje = respuesta.message ?? 'Usuario actualizado correctamente';
 
-                    // Datos de la ficha (cliente / trabajador)
-                    if (f.rol === 'cliente' && this.idCliente) {
-                        return this.http
-                            .put(
-                                `${this.apiUrl}/clientes/${this.idCliente}`,
-                                { ci: this.nulo(f.ci), direccion: this.nulo(f.direccion) },
-                                this.opciones()
-                            )
-                            .pipe(map(() => mensaje));
-                    }
-
+                    // Datos de la ficha del trabajador
                     if (f.rol === 'trabajador' && this.idTrabajador) {
                         return this.http
                             .put(

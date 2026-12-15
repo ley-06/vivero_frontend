@@ -242,7 +242,7 @@
 
 .tabla-productos {
     width: 100%;
-    min-width: 1000px;
+    min-width: 720px;
     border-collapse: collapse;
     table-layout: auto;
     font-size: 13px;
@@ -339,8 +339,8 @@
 }
 
 .tag-accesorio {
-    background: #f8f0e6;
-    color: #9a6b2f;
+    background: #f3ebe5;
+    color: #6f4a2f;
 }
 
 /* =========================================
@@ -359,60 +359,6 @@
 }
 
 /* =========================================
-   DETALLES
-========================================= */
-
-/* Centrado de toda la celda de detalles */
-.tabla-productos tbody td.detalles,
-.tabla-productos tbody td:has(.detalles) {
-    text-align: center !important;
-    vertical-align: middle;
-}
-
-/* Centrado del contenedor */
-.tabla-productos .detalles {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0;
-    text-align: center !important;
-}
-
-/* Centrado de la lista */
-.tabla-productos .detalles ul {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    text-align: center !important;
-}
-
-/* Cada línea de detalle */
-.tabla-productos .detalles li {
-    display: block;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    color: #354a3c;
-    font-size: 12px;
-    line-height: 1.7;
-    text-align: center !important;
-}
-
-/* Etiquetas dentro de los detalles */
-.tabla-productos .detalles li span {
-    color: #68796d;
-    font-weight: 600;
-}
-
-/* =========================================
    ESTADO DEL PRODUCTO
 ========================================= */
 
@@ -425,21 +371,13 @@
 }
 
 .estado-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-width: 54px;
-    padding: 4px 7px;
-    border-radius: 20px;
-    background: #e5f4ed;
     color: #007149;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    line-height: 1.2;
 }
 
 .estado-badge.estado-inactivo {
-    background: #f1f2f1;
     color: #737d76;
 }
 
@@ -845,4 +783,14 @@
     .spinner {
         animation: none;
     }
+}
+
+/* Ver detalle */
+.btn-ver {
+    background: #eaf0fb;
+    color: #35558c;
+}
+
+.btn-ver:hover {
+    background: #d9e4f8;
 }

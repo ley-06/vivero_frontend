@@ -8,7 +8,9 @@ import { PerfilComponent } from './features/perfil/perfil.component';
 
 import {
     adminGuard,
-    clienteGuard
+    clienteGuard,
+    dependienteGuard,
+    especialistaGuard
 } from './core/auth/auth.service';
 
 export const routes: Routes = [
@@ -67,19 +69,13 @@ export const routes: Routes = [
     // Carrito
     {
         path: 'tienda/carrito',
-        canActivate: [clienteGuard],
-        loadComponent: () =>
-            import('./features/tienda/carrito/carrito.component')
-                .then(m => m.CarritoComponent)
+        redirectTo: 'tienda'
     },
 
     // Checkout
     {
         path: 'tienda/checkout',
-        canActivate: [clienteGuard],
-        loadComponent: () =>
-            import('./features/tienda/checkout/checkout.component')
-                .then(m => m.CheckoutComponent)
+        redirectTo: 'tienda'
     },
 
     // Catálogo de servicios para clientes
@@ -215,6 +211,75 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./features/admin/usuarios/formulario-usuario/formulario-usuario.component')
                 .then(m => m.FormularioUsuarioComponent)
+    },
+
+    {
+        path: 'dependiente/compras/nueva',
+        canActivate: [dependienteGuard],
+        loadComponent: () =>
+            import('./features/dependiente/venta/venta.component')
+                .then(m => m.VentaMostradorComponent)
+    },
+
+    // ==========================================
+    // COMPRAS, SOLICITUDES E INFORMES
+    // ==========================================
+    {
+        path: 'admin/compras',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+            import('./features/compras/gestion-compras.component')
+                .then(m => m.GestionComprasComponent)
+    },
+    {
+        path: 'admin/solicitudes',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+            import('./features/admin/solicitudes/solicitudes-admin.component')
+                .then(m => m.SolicitudesAdminComponent)
+    },
+    {
+        path: 'admin/estadisticas',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+            import('./features/admin/estadisticas/estadisticas.component')
+                .then(m => m.EstadisticasComponent)
+    },
+    {
+        path: 'admin/nomina',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+            import('./features/admin/nomina/nomina.component')
+                .then(m => m.NominaComponent)
+    },
+    {
+        path: 'trabajador/solicitudes',
+        canActivate: [especialistaGuard],
+        loadComponent: () =>
+            import('./features/trabajador/solicitudes/solicitudes-trabajador.component')
+                .then(m => m.SolicitudesTrabajadorComponent)
+    },
+    {
+        path: 'trabajador/ingresos',
+        canActivate: [especialistaGuard],
+        loadComponent: () =>
+            import('./features/trabajador/ingresos/ingresos.component')
+                .then(m => m.MisIngresosComponent)
+    },
+    {
+        path: 'dependiente/compras',
+        canActivate: [dependienteGuard],
+        data: { dependiente: true },
+        loadComponent: () =>
+            import('./features/compras/gestion-compras.component')
+                .then(m => m.GestionComprasComponent)
+    },
+    {
+        path: 'dependiente/servicios',
+        canActivate: [dependienteGuard],
+        loadComponent: () =>
+            import('./features/tienda/servicios/servicios.component')
+                .then(m => m.ServiciosComponent)
     },
 
     // ==========================================

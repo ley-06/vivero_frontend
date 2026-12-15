@@ -1,0 +1,44 @@
+<div class="calendario">
+
+    <div class="encabezado">
+        <button type="button" aria-label="Mes anterior" [disabled]="esMesActual" (click)="cambiarMes(-1)">‹</button>
+        <strong>{{ nombreMes }}</strong>
+        <button type="button" aria-label="Mes siguiente" (click)="cambiarMes(1)">›</button>
+    </div>
+
+    <div class="rejilla">
+        @for (nombre of diasSemana; track nombre) {
+            <span class="dia-semana">{{ nombre }}</span>
+        }
+
+        @for (celda of celdas; track $index) {
+            @if (celda) {
+                <button
+                    type="button"
+                    class="dia"
+                    [class.elegido]="texto(celda) === dia"
+                    [disabled]="!disponible(celda)"
+                    [attr.aria-label]="celda.toLocaleDateString('es', { day: 'numeric', month: 'long' })"
+                    [attr.aria-pressed]="texto(celda) === dia"
+                    (click)="elegirDia(celda)">
+                    {{ celda.getDate() }}
+                </button>
+            } @else {
+                <span></span>
+            }
+        }
+    </div>
+
+</div>
+
+<label class="hora">
+    <span>Hora (8:00 a 16:00)</span>
+    <select (change)="elegirHora($event)">
+        <option value="" [selected]="!hora">Elige la hora</option>
+        @for (h of horas; track h) {
+            <option [value]="h" [selected]="h === hora">{{ h }}</option>
+        }
+    </select>
+</label>
+
+<small>De lunes a sábado, a partir de mañana.</small>

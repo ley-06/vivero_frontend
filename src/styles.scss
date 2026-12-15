@@ -83,3 +83,23 @@ a {
     --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
     --sans: 'Instrument Sans', system-ui, Arial, sans-serif;
 }
+/* Imprimir informes: solo el contenido, sin menú ni controles. */
+@media print {
+    .sidebar,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    .main-content {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

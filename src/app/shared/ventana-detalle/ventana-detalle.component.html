@@ -1,0 +1,52 @@
+<dialog
+    #dialogo
+    aria-labelledby="titulo-detalle"
+    (click)="alPulsarFondo($event)"
+    (cancel)="alCancelar($event)">
+
+    <div class="caja">
+
+        <header>
+            @if (imagen) {
+                <img class="foto" [src]="imagen" [alt]="titulo">
+            } @else if (icono) {
+                <span class="foto marcador" aria-hidden="true">
+                    <app-icono [nombre]="icono" />
+                </span>
+            }
+
+            <div class="titulos">
+                <h2 id="titulo-detalle">{{ titulo }}</h2>
+
+                @if (subtitulo) {
+                    <p>{{ subtitulo }}</p>
+                }
+            </div>
+
+            <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrar.emit()">
+                <app-icono nombre="cerrar" />
+            </button>
+        </header>
+
+        <div class="cuerpo">
+            @for (seccion of secciones; track seccion.titulo) {
+                <section>
+                    <h3>{{ seccion.titulo }}</h3>
+
+                    <dl>
+                        @for (campo of seccion.campos; track campo.etiqueta) {
+                            <div [class.ancho]="campo.ancho">
+                                <dt>{{ campo.etiqueta }}</dt>
+                                <dd>{{ campo.valor }}</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+            }
+
+            <ng-content />
+        </div>
+
+    </div>
+
+</dialog>

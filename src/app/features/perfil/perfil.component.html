@@ -1,6 +1,5 @@
 <div class="perfil-page">
 
-    <!-- ESTADO DE CARGA -->
     @if (cargando) {
         <div class="estado-carga">
             <div class="spinner"></div>
@@ -8,129 +7,130 @@
         </div>
     }
 
-    <!-- MENSAJES -->
     @if (mensajeError) {
-        <div class="mensaje mensaje-error">
-            {{ mensajeError }}
-        </div>
+        <div class="mensaje mensaje-error" role="alert">{{ mensajeError }}</div>
     }
 
     @if (mensajeExito) {
-        <div class="mensaje mensaje-exito">
-            {{ mensajeExito }}
-        </div>
+        <div class="mensaje mensaje-exito" role="status">{{ mensajeExito }}</div>
     }
 
     @if (!cargando && usuario) {
 
-        <!-- BANNER -->
-        <header class="profile-banner">
-            <div class="banner-left">
-                <div class="avatar-badge">
+        <!-- PORTADA -->
+        <header class="portada">
+            <div class="franja" aria-hidden="true"></div>
+
+            <div class="identidad">
+                <span class="avatar" aria-hidden="true">
                     {{ obtenerIniciales(usuario.nombre, usuario.apellidos) }}
-                </div>
+                </span>
 
-                <div class="profile-identity">
+                <div class="nombre">
                     <h1>{{ usuario.nombre }} {{ usuario.apellidos }}</h1>
-                    <div class="meta">
-                        <span class="username">&#64;{{ usuario.usuario }}</span>
-                        <span class="role-badge">{{ usuario.rol | titlecase }}</span>
-                    </div>
+                    <p>
+                        <span>&#64;{{ usuario.usuario }}</span>
+                        <span class="rol">{{ etiquetaRol }}</span>
+                        @if (usuario.rol === 'trabajador') {
+                            <span class="rol suave">{{ obtenerNombreEspecialidad(usuario.trabajador?.especialidad) }}</span>
+                        }
+                    </p>
                 </div>
-            </div>
 
-            <button type="button" class="btn-edit" (click)="alternarEdicion()">
-                {{ editando ? 'Cancelar' : 'Editar perfil' }}
-            </button>
+                <button type="button" class="boton" [class.secundario]="editando" (click)="alternarEdicion()">
+                    <app-icono [nombre]="editando ? 'cerrar' : 'editar'" />
+                    {{ editando ? 'Cancelar' : 'Editar perfil' }}
+                </button>
+            </div>
         </header>
 
-        <!-- TARJETAS -->
-        <div class="data-grid" [class.single]="usuario.rol !== 'trabajador'">
+        <div class="rejilla">
 
             <!-- DATOS PERSONALES -->
-            <section class="data-card">
-                <h2 class="card-title">Datos personales</h2>
+            <section class="tarjeta">
+                <div class="cabecera">
+                    <span class="sello"><app-icono nombre="usuario" /></span>
+                    <div>
+                        <h2>Datos personales</h2>
+                        <p>{{ editando ? 'Cambia lo que necesites y guarda.' : 'Tu información de contacto.' }}</p>
+                    </div>
+                </div>
 
                 @if (!editando) {
-                    <div class="info-grid">
-                        <div class="info-group">
-                            <span class="label">Nombre</span>
-                            <span class="value">{{ usuario.nombre }}</span>
+                    <dl class="datos">
+                        <div>
+                            <app-icono nombre="usuario" />
+                            <dt>Nombre</dt>
+                            <dd>{{ usuario.nombre }}</dd>
                         </div>
-                        <div class="info-group">
-                            <span class="label">Apellidos</span>
-                            <span class="value">{{ usuario.apellidos }}</span>
+                        <div>
+                            <app-icono nombre="usuario" />
+                            <dt>Apellidos</dt>
+                            <dd>{{ usuario.apellidos }}</dd>
                         </div>
-                        <div class="info-group">
-                            <span class="label">Teléfono</span>
-                            <span class="value">{{ usuario.telefono || 'No registrado' }}</span>
+                        <div>
+                            <app-icono nombre="perfil" />
+                            <dt>Usuario</dt>
+                            <dd>{{ usuario.usuario }}</dd>
                         </div>
-                        <div class="info-group">
-                            <span class="label">Usuario</span>
-                            <span class="value">{{ usuario.usuario }}</span>
+                        <div>
+                            <app-icono nombre="telefono" />
+                            <dt>Teléfono</dt>
+                            <dd>{{ usuario.telefono || 'No registrado' }}</dd>
                         </div>
 
                         @if (usuario.rol === 'cliente') {
-                            <div class="info-group">
-                                <span class="label">Carné de identidad</span>
-                                <span class="value">{{ ciCliente || 'No registrado' }}</span>
+                            <div>
+                                <app-icono nombre="tarjeta" />
+                                <dt>Carné de identidad</dt>
+                                <dd>{{ ciCliente || 'No registrado' }}</dd>
                             </div>
-                            <div class="info-group">
-                                <span class="label">Dirección</span>
-                                <span class="value">{{ direccionCliente || 'No registrada' }}</span>
+                            <div>
+                                <app-icono nombre="ubicacion" />
+                                <dt>Dirección</dt>
+                                <dd>{{ direccionCliente || 'No registrada' }}</dd>
                             </div>
                         }
-                    </div>
+                    </dl>
                 } @else {
                     <form #perfilForm="ngForm" (ngSubmit)="guardarCambios()">
-                        <div class="form-grid">
-                            <div class="campo">
-                                <label>Nombre *</label>
+                        <div class="campos">
+                            <label>
+                                Nombre *
                                 <input type="text" name="nombre" [(ngModel)]="usuario.nombre" required maxlength="60">
-                            </div>
-                            <div class="campo">
-                                <label>Apellidos *</label>
+                            </label>
+                            <label>
+                                Apellidos *
                                 <input type="text" name="apellidos" [(ngModel)]="usuario.apellidos" required maxlength="100">
-                            </div>
-                            <div class="campo">
-                                <label>Teléfono</label>
-                                <input type="tel"
-                                       name="telefono"
-                                       [ngModel]="usuario.telefono || ''"
-                                       (ngModelChange)="actualizarTelefono($event)"
-                                       maxlength="8"
-                                       placeholder="8 dígitos">
-                            </div>
-                            <div class="campo">
-                                <label>Usuario *</label>
+                            </label>
+                            <label>
+                                Usuario *
                                 <input type="text" name="usuario" [(ngModel)]="usuario.usuario" required minlength="3" maxlength="50">
-                            </div>
+                            </label>
+                            <label>
+                                Teléfono
+                                <input type="tel" name="telefono" maxlength="8" placeholder="8 dígitos"
+                                       [ngModel]="usuario.telefono || ''"
+                                       (ngModelChange)="actualizarTelefono($event)">
+                            </label>
 
                             @if (usuario.rol === 'cliente') {
-                                <div class="campo">
-                                    <label>Carné de identidad</label>
-                                    <input type="text"
-                                           name="ci"
-                                           [ngModel]="ciCliente"
-                                           (ngModelChange)="actualizarCI($event)"
-                                           maxlength="11"
-                                           placeholder="11 dígitos">
-                                </div>
-                                <div class="campo campo-completo">
-                                    <label>Dirección</label>
-                                    <input type="text"
-                                           name="direccion"
-                                           [ngModel]="direccionCliente"
-                                           (ngModelChange)="actualizarDireccion($event)"
-                                           maxlength="255">
-                                </div>
+                                <label>
+                                    Carné de identidad
+                                    <input type="text" name="ci" maxlength="11" placeholder="11 dígitos"
+                                           [ngModel]="ciCliente" (ngModelChange)="actualizarCI($event)">
+                                </label>
+                                <label class="ancho">
+                                    Dirección
+                                    <input type="text" name="direccion" maxlength="255"
+                                           [ngModel]="direccionCliente" (ngModelChange)="actualizarDireccion($event)">
+                                </label>
                             }
                         </div>
 
-                        <div class="form-actions">
-                            <button type="submit"
-                                    class="btn-guardar"
-                                    [disabled]="guardando || perfilForm.invalid">
+                        <div class="acciones">
+                            <button type="submit" class="boton" [disabled]="guardando || perfilForm.invalid">
+                                <app-icono nombre="guardar" />
                                 {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
                             </button>
                         </div>
@@ -138,95 +138,125 @@
                 }
             </section>
 
-            <!-- DATOS LABORALES (solo trabajador) -->
-            @if (usuario.rol === 'trabajador') {
-                <section class="data-card">
-                    <h2 class="card-title">Datos laborales</h2>
-                    <div class="info-grid">
-                        <div class="info-group">
-                            <span class="label">Especialidad</span>
-                            <span class="value">
-                                {{ obtenerNombreEspecialidad(usuario.trabajador?.especialidad) }}
-                            </span>
+            <div class="columna">
+
+                <!-- DATOS LABORALES: los fija el administrador -->
+                @if (usuario.rol === 'trabajador') {
+                    <section class="tarjeta">
+                        <div class="cabecera">
+                            <span class="sello"><app-icono nombre="servicios" /></span>
+                            <div>
+                                <h2>Datos laborales</h2>
+                                <p>Los actualiza el administrador.</p>
+                            </div>
                         </div>
-                        <div class="info-group">
-                            <span class="label">Salario mensual</span>
-                            <span class="value">
-                                @if (usuario.trabajador?.salario_mensual != null) {
-                                    {{ usuario.trabajador?.salario_mensual | number:'1.2-2' }}
-                                } @else {
-                                    No registrado
-                                }
-                            </span>
-                        </div>
-                        <div class="info-group">
-                            <span class="label">Salario final</span>
-                            <span class="value">
-                                @if (usuario.trabajador?.salario_final != null) {
-                                    {{ usuario.trabajador?.salario_final | number:'1.2-2' }}
-                                } @else {
-                                    No registrado
-                                }
-                            </span>
+
+                        <dl class="datos una">
+                            <div>
+                                <app-icono nombre="etiqueta" />
+                                <dt>Especialidad</dt>
+                                <dd>{{ obtenerNombreEspecialidad(usuario.trabajador?.especialidad) }}</dd>
+                            </div>
+                            <div>
+                                <app-icono nombre="dinero" />
+                                <dt>Salario mensual</dt>
+                                <dd>
+                                    {{ usuario.trabajador?.salario_mensual != null
+                                        ? dinero(usuario.trabajador?.salario_mensual)
+                                        : 'No registrado' }}
+                                </dd>
+                            </div>
+                            @if (usuario.trabajador?.salario_final != null) {
+                                <div>
+                                    <app-icono nombre="dinero" />
+                                    <dt>Salario final</dt>
+                                    <dd>{{ dinero(usuario.trabajador?.salario_final) }}</dd>
+                                </div>
+                            }
+                        </dl>
+
+                        @if (esEspecialista) {
+                            <a class="enlace" routerLink="/trabajador/ingresos">Ver mis ingresos del mes →</a>
+                        }
+                    </section>
+                }
+
+                <!-- CONTRASEÑA -->
+                <section class="tarjeta">
+                    <div class="cabecera">
+                        <span class="sello"><app-icono nombre="candado" /></span>
+                        <div>
+                            <h2>Contraseña</h2>
+                            <p>Protege el acceso a tu cuenta.</p>
                         </div>
                     </div>
+
+                    @if (!mostrarFormularioContrasena) {
+                        <div class="resumen-clave">
+                            <span aria-hidden="true">••••••••••</span>
+                            <button type="button" class="boton secundario" (click)="alternarFormularioContrasena()">
+                                Cambiar contraseña
+                            </button>
+                        </div>
+                    } @else {
+                        <form #contrasenaForm="ngForm" (ngSubmit)="cambiarContrasena()">
+                            <div class="campos una">
+                                <label>
+                                    Contraseña actual *
+                                    <span class="con-ojo">
+                                        <input [type]="mostrarContrasenaActual ? 'text' : 'password'"
+                                               name="contrasenaActual" autocomplete="current-password"
+                                               [(ngModel)]="contrasenaActual" required>
+                                        <button type="button"
+                                                [attr.aria-label]="mostrarContrasenaActual ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'"
+                                                (click)="mostrarContrasenaActual = !mostrarContrasenaActual">
+                                            <app-icono [nombre]="mostrarContrasenaActual ? 'ojocerrado' : 'ojo'" />
+                                        </button>
+                                    </span>
+                                </label>
+                                <label>
+                                    Nueva contraseña * <small>(de 8 a 72 caracteres)</small>
+                                    <span class="con-ojo">
+                                        <input [type]="mostrarContrasenaNueva ? 'text' : 'password'"
+                                               name="contrasenaNueva" autocomplete="new-password"
+                                               [(ngModel)]="contrasenaNueva" required minlength="8" maxlength="72">
+                                        <button type="button"
+                                                [attr.aria-label]="mostrarContrasenaNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'"
+                                                (click)="mostrarContrasenaNueva = !mostrarContrasenaNueva">
+                                            <app-icono [nombre]="mostrarContrasenaNueva ? 'ojocerrado' : 'ojo'" />
+                                        </button>
+                                    </span>
+                                </label>
+                                <label>
+                                    Confirmar nueva contraseña *
+                                    <span class="con-ojo">
+                                        <input [type]="mostrarConfirmarContrasena ? 'text' : 'password'"
+                                               name="confirmarContrasena" autocomplete="new-password"
+                                               [(ngModel)]="confirmarContrasena" required maxlength="72">
+                                        <button type="button"
+                                                [attr.aria-label]="mostrarConfirmarContrasena ? 'Ocultar confirmación' : 'Mostrar confirmación'"
+                                                (click)="mostrarConfirmarContrasena = !mostrarConfirmarContrasena">
+                                            <app-icono [nombre]="mostrarConfirmarContrasena ? 'ojocerrado' : 'ojo'" />
+                                        </button>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="acciones">
+                                <button type="button" class="boton secundario" (click)="cancelarCambioContrasena()">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="boton"
+                                        [disabled]="guardandoContrasena || contrasenaForm.invalid">
+                                    {{ guardandoContrasena ? 'Guardando...' : 'Guardar contraseña' }}
+                                </button>
+                            </div>
+                        </form>
+                    }
                 </section>
-            }
-        </div>
 
-        <!-- CAMBIAR CONTRASEÑA -->
-        <section class="password-card">
-            <div class="password-header">
-                <div>
-                    <h2>Cambiar contraseña</h2>
-                    <p>Actualiza la contraseña de tu cuenta</p>
-                </div>
-                <button type="button" class="btn-toggle" (click)="alternarFormularioContrasena()">
-                    {{ mostrarFormularioContrasena ? 'Cerrar' : 'Cambiar contraseña' }}
-                </button>
             </div>
-
-            @if (mostrarFormularioContrasena) {
-                <form #contrasenaForm="ngForm" (ngSubmit)="cambiarContrasena()" class="password-form">
-                    <div class="form-grid">
-                        <div class="campo">
-                            <label>Contraseña actual *</label>
-                            <input [type]="mostrarContrasenaActual ? 'text' : 'password'"
-                                   name="contrasenaActual"
-                                   [(ngModel)]="contrasenaActual"
-                                   required>
-                        </div>
-                        <div class="campo">
-                            <label>Nueva contraseña *</label>
-                            <input [type]="mostrarContrasenaNueva ? 'text' : 'password'"
-                                   name="contrasenaNueva"
-                                   [(ngModel)]="contrasenaNueva"
-                                   required
-                                   minlength="8">
-                        </div>
-                        <div class="campo campo-completo">
-                            <label>Confirmar nueva contraseña *</label>
-                            <input [type]="mostrarConfirmarContrasena ? 'text' : 'password'"
-                                   name="confirmarContrasena"
-                                   [(ngModel)]="confirmarContrasena"
-                                   required>
-                        </div>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn-cancelar" (click)="cancelarCambioContrasena()">
-                            Cancelar
-                        </button>
-                        <button type="submit"
-                                class="btn-guardar"
-                                [disabled]="guardandoContrasena || contrasenaForm.invalid">
-                            {{ guardandoContrasena ? 'Guardando...' : 'Guardar contraseña' }}
-                        </button>
-                    </div>
-                </form>
-            }
-        </section>
-
+        </div>
     }
 
 </div>

@@ -1,0 +1,99 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.calendario {
+    padding: 10px;
+    border: 1px solid #dfe8df;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #14241b;
+    font-size: 13px;
+}
+
+.encabezado button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: #f0f5f0;
+    color: #007149;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    text-align: center;
+}
+
+.dia-semana {
+    padding-bottom: 3px;
+    color: #829087;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.dia {
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #263c31;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dia:hover:not(:disabled) {
+    background: #e5f4ed;
+}
+
+.dia.elegido,
+.dia.elegido:hover {
+    background: #007149;
+    color: #fff;
+}
+
+button:disabled {
+    color: #c2ccc5;
+    cursor: not-allowed;
+}
+
+.hora {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #405b49;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hora select {
+    min-height: 38px;
+    padding: 8px 11px;
+    border: 1px solid #dfe8df;
+    border-radius: 8px;
+    background: #fff;
+    color: #354a3c;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+small {
+    color: #829087;
+    font-size: 11px;
+}

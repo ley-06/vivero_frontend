@@ -1,15 +1,18 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import {
     AuthService,
     UsuarioAuth,
+    esDependiente,
     ActualizarUsuarioDTO,
     CambiarContrasenaDTO
 } from '../../core/auth/auth.service';
+import { dinero } from '../../shared/formatos';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
     selector: 'app-perfil',
@@ -18,7 +21,7 @@ import {
         CommonModule,
         FormsModule,
         RouterLink,
-        RouterLinkActive
+        IconoComponent
     ],
     templateUrl: './perfil.component.html',
     styleUrl: './perfil.component.css'
@@ -27,6 +30,23 @@ export class PerfilComponent implements OnInit {
 
     private authService = inject(AuthService);
     private router = inject(Router);
+
+    readonly dinero = dinero;
+
+    get etiquetaRol(): string {
+        const etiquetas: Record<string, string> = {
+            administrador: 'Administrador',
+            trabajador: 'Trabajador',
+            cliente: 'Cliente'
+        };
+
+        return etiquetas[this.usuario?.rol ?? ''] ?? '';
+    }
+
+    // El especialista tiene su detalle de pago en "Mis ingresos".
+    get esEspecialista(): boolean {
+        return this.usuario?.rol === 'trabajador' && !esDependiente(this.usuario);
+    }
 
     usuario: UsuarioAuth | null = null;
     private usuarioOriginal: UsuarioAuth | null = null;
@@ -438,15 +458,6 @@ export class PerfilComponent implements OnInit {
         this.contrasenaActual = '';
         this.contrasenaNueva = '';
         this.confirmarContrasena = '';
-    }
-
-    // ==========================================
-    // SESIÓN
-    // ==========================================
-
-    cerrarSesion(): void {
-        this.authService.cerrarSesion();
-        this.router.navigate(['/login']);
     }
 
     // ==========================================

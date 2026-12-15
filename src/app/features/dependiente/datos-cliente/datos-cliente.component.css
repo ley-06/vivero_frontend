@@ -1,0 +1,28 @@
+.tipos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.tipos button {
+    min-height: 36px;
+    border: 1px solid #dfe8df;
+    border-radius: 8px;
+    background: #fff;
+    color: #405b49;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tipos button[aria-checked="true"] {
+    border-color: #007149;
+    background: #e5f4ed;
+    color: #007149;
+}
+
+.nota {
+    color: #829087;
+    font-size: 11px;
+}

@@ -1,0 +1,52 @@
+<section class="informe">
+
+    <header>
+        <div>
+            <h1>Nómina — pago a trabajadores</h1>
+            <p class="subtitulo">
+                Salario + comisión por servicio (10 % en fecha, 5 % con retraso de hasta 48 h) − descuentos por incumplimiento.
+            </p>
+        </div>
+        <button type="button" class="boton no-imprimir" (click)="imprimir()">Imprimir reporte</button>
+    </header>
+
+    <div class="tarjeta filtros no-imprimir">
+        <label>
+            Mes
+            <select [(ngModel)]="mes" (ngModelChange)="cargar()">
+                @for (m of meses; track m.valor) {
+                    <option [value]="m.valor">{{ m.texto }}</option>
+                }
+            </select>
+        </label>
+        <label>
+            Trabajador
+            <select [ngModel]="trabajador()" (ngModelChange)="trabajador.set($event)">
+                <option [ngValue]="0">Todos</option>
+                @for (t of reporte()?.trabajadores ?? []; track t.id_trabajador) {
+                    <option [ngValue]="t.id_trabajador">{{ t.nombre }}</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    @if (error()) {
+        <div class="error" role="alert">{{ error() }}</div>
+    }
+
+    @if (reporte()) {
+        <div class="cifras">
+            <div class="tarjeta cifra"><span>Salarios base</span><strong>{{ dinero(totales().salarios) }}</strong></div>
+            <div class="tarjeta cifra"><span>Comisiones</span><strong>{{ dinero(totales().comisiones) }}</strong></div>
+            <div class="tarjeta cifra"><span>Descuentos</span><strong>{{ dinero(totales().descuentos) }}</strong></div>
+            <div class="tarjeta cifra"><span>Total a pagar</span><strong>{{ dinero(totales().pagar) }}</strong></div>
+        </div>
+
+        @for (t of visibles(); track t.id_trabajador) {
+            <app-bloque-nomina [pago]="t" />
+        } @empty {
+            <p class="vacio">No hay trabajadores registrados.</p>
+        }
+    }
+
+</section>

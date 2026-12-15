@@ -1,0 +1,105 @@
+<section class="informe">
+
+    <header>
+        <div>
+            <h1>Estadísticas</h1>
+            <p class="subtitulo">Dinero recaudado y lo más solicitado. Solo cuentan compras pagadas y servicios completados.</p>
+        </div>
+        <button type="button" class="boton secundario no-imprimir" (click)="imprimir()">Imprimir</button>
+    </header>
+
+    <form class="tarjeta filtros no-imprimir" (ngSubmit)="aplicar()">
+        <label>Desde <input type="date" name="desde" [(ngModel)]="desde" [max]="hasta"></label>
+        <label>Hasta <input type="date" name="hasta" [(ngModel)]="hasta" [min]="desde"></label>
+        <label>
+            Agrupar por
+            <select name="agrupar" [(ngModel)]="agrupar">
+                <option value="mes">Mes</option>
+                <option value="dia">Día</option>
+            </select>
+        </label>
+        <button type="submit" class="boton">Aplicar</button>
+    </form>
+
+    @if (error()) {
+        <div class="error" role="alert">{{ error() }}</div>
+    }
+
+    @if (datos(); as d) {
+        <div class="cifras">
+            <div class="tarjeta cifra">
+                <span>Recaudado por ventas</span>
+                <strong>{{ dinero(d.totales.ventas) }}</strong>
+                <small>{{ d.totales.compras_pagadas }} compras pagadas</small>
+            </div>
+            <div class="tarjeta cifra">
+                <span>Recaudado por servicios</span>
+                <strong>{{ dinero(d.totales.servicios) }}</strong>
+                <small>{{ d.totales.servicios_completados }} servicios completados</small>
+            </div>
+            <div class="tarjeta cifra">
+                <span>Total recaudado</span>
+                <strong>{{ dinero(d.totales.total) }}</strong>
+                <small>en el período elegido</small>
+            </div>
+            <div class="tarjeta cifra">
+                <span>Servicios incumplidos</span>
+                <strong>{{ d.totales.servicios_incumplidos }}</strong>
+                <small>no suman a la recaudación</small>
+            </div>
+        </div>
+
+        <div class="tarjeta">
+            <div class="titulo-seccion">
+                <h2>Recaudación por {{ d.agrupar === 'mes' ? 'mes' : 'día' }}</h2>
+            </div>
+            <app-grafico-barras [puntos]="puntos()" />
+        </div>
+    }
+
+    <div class="tarjeta">
+        <div class="titulo-seccion">
+            <h2>Más solicitados — Top 10</h2>
+            <small class="vacio">Últimos {{ diasRango }} días</small>
+        </div>
+
+        <div class="pestanas no-imprimir">
+            @for (r of rangos; track r.valor) {
+                <button type="button" [class.activo]="rango() === r.valor" (click)="verTop(r.valor)">{{ r.texto }}</button>
+            }
+        </div>
+
+        <div class="tops">
+            @for (grupo of [
+                { titulo: 'Productos', nota: 'unidades vendidas, sin compras canceladas', columna: 'Unidades', lista: productos() },
+                { titulo: 'Servicios', nota: 'solicitudes, sin canceladas', columna: 'Solicitudes', lista: servicios() }
+            ]; track grupo.titulo) {
+                <div class="desplazable">
+                    <p class="vacio"><strong>{{ grupo.titulo }}</strong> ({{ grupo.nota }})</p>
+
+                    @if (grupo.lista.length === 0) {
+                        <p class="vacio">Sin movimientos en este período.</p>
+                    } @else {
+                        <table>
+                            <thead>
+                                <tr><th>#</th><th>Nombre</th><th class="num">{{ grupo.columna }}</th><th></th><th class="num">Ingreso</th></tr>
+                            </thead>
+                            <tbody>
+                                @for (p of grupo.lista; track p.posicion) {
+                                    <tr>
+                                        <td><span class="puesto" [class.destacado]="p.posicion <= 3">{{ p.posicion }}</span></td>
+                                        <td>{{ p.nombre }} <span class="etiqueta">{{ p.tipo }}</span></td>
+                                        <td class="num">{{ p.cantidad }}</td>
+                                        <td class="medidor"><div><span [style.width.%]="porcentaje(p, grupo.lista)"></span></div></td>
+                                        <td class="num">{{ dinero(p.ingreso) }}</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+</section>

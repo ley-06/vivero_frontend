@@ -10,6 +10,10 @@ import { Router } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { IconoComponent } from '../../../../shared/icono/icono.component';
+import {
+    SeccionDetalle,
+    VentanaDetalleComponent
+} from '../../../../shared/ventana-detalle/ventana-detalle.component';
 
 type TipoServicio =
     | 'poda'
@@ -46,7 +50,7 @@ interface ServicioResponse {
 @Component({
     selector: 'app-servicios-admin',
     standalone: true,
-    imports: [IconoComponent],
+    imports: [IconoComponent, VentanaDetalleComponent],
     templateUrl: './servicios-admin.component.html',
     styleUrl: './servicios-admin.component.css'
 })
@@ -132,8 +136,38 @@ export class ServiciosAdminComponent implements OnInit {
         )
     );
 
+    servicioVisto = signal<Servicio | null>(null);
+
     ngOnInit(): void {
+        const aviso = (history.state as { mensaje?: string } | null)?.mensaje;
+
+        if (aviso) {
+            this.avisarExito(aviso);
+        }
+
         this.cargarServicios();
+    }
+
+    verDetalle(servicio: Servicio): void {
+        this.servicioVisto.set(servicio);
+    }
+
+    cerrarDetalle(): void {
+        this.servicioVisto.set(null);
+    }
+
+    seccionesDetalle(servicio: Servicio): SeccionDetalle[] {
+        return [
+            {
+                titulo: 'Información del servicio',
+                campos: [
+                    { etiqueta: 'Tipo', valor: this.etiquetaTipo(servicio.tipo) },
+                    { etiqueta: 'Costo', valor: this.formatearCosto(servicio.costo) },
+                    { etiqueta: 'Estado', valor: servicio.activo ? 'Activo' : 'Inactivo' },
+                    { etiqueta: 'Descripción', valor: servicio.descripcion?.trim() || '—', ancho: true }
+                ]
+            }
+        ];
     }
 
     private obtenerHeaders(): HttpHeaders {
@@ -414,7 +448,7 @@ export class ServiciosAdminComponent implements OnInit {
 
     descripcionCorta(
         descripcion: string | null,
-        limite = 100
+        limite = 45
     ): string {
         const texto = descripcion?.trim();
 

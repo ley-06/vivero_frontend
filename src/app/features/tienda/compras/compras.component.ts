@@ -115,13 +115,6 @@ export class ComprasComponent implements OnInit {
 
           let lista: CompraItem[] = [];
 
-          console.log('COMPRAS RECIBIDAS:', lista);
-console.log('PRIMERA COMPRA:', lista[0]);
-console.log('DETALLES DE LA PRIMERA COMPRA:', lista[0]?.detalles);
-console.log(
-  'NOMBRES DE PRODUCTOS:',
-  lista[0]?.detalles?.map(d => d.producto?.nombre)
-);
 
           if (Array.isArray(respuesta)) {
             lista = respuesta;

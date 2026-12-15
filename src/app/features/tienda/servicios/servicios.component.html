@@ -5,17 +5,21 @@
     <header class="catalogo-header">
 
         <div class="header-left">
-            <h1>Servicios</h1>
+            <h1>{{ enMostrador ? 'Catálogo de servicios' : 'Servicios' }}</h1>
 
-            @if (usuarioActual; as usuario) {
-                <p class="bienvenida">
-                    Bienvenido, {{ usuario.nombre }} {{ usuario.apellidos }}
-                </p>
+            @if (enMostrador) {
+                <p class="bienvenida">Selecciona los servicios que pide el cliente.</p>
+            } @else {
+                @if (usuarioActual; as usuario) {
+                    <p class="bienvenida">
+                        Bienvenido, {{ usuario.nombre }} {{ usuario.apellidos }}
+                    </p>
+                }
             }
         </div>
 
         <div class="header-right">
-            @if (esCliente) {
+            @if (puedeSolicitar) {
                 <button
                     type="button"
                     class="boton-solicitudes"
@@ -75,26 +79,34 @@
 
             <button
                 type="button"
-                [class.activo]="categoriaSeleccionada === 'diseno'"
-                (click)="seleccionarCategoria('diseno')">
-                <span>🎨</span>
-                Diseño
-            </button>
-
-            <button
-                type="button"
-                [class.activo]="categoriaSeleccionada === 'jardineria'"
-                (click)="seleccionarCategoria('jardineria')">
-                <span>🌿</span>
-                Jardinería
+                [class.activo]="categoriaSeleccionada === 'poda'"
+                (click)="seleccionarCategoria('poda')">
+                <span>✂</span>
+                Poda
             </button>
 
             <button
                 type="button"
                 [class.activo]="categoriaSeleccionada === 'mantenimiento'"
                 (click)="seleccionarCategoria('mantenimiento')">
-                <span>✂</span>
+                <span>🛠</span>
                 Mantenimiento
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="categoriaSeleccionada === 'siembra'"
+                (click)="seleccionarCategoria('siembra')">
+                <span>🌿</span>
+                Siembra
+            </button>
+
+            <button
+                type="button"
+                [class.activo]="categoriaSeleccionada === 'diseno'"
+                (click)="seleccionarCategoria('diseno')">
+                <span>🎨</span>
+                Diseño
             </button>
 
         </div>
@@ -195,7 +207,7 @@
                                 ${{ formatearPrecio(servicio.costo) }}
                             </span>
 
-                            @if (esCliente) {
+                            @if (puedeSolicitar) {
                                 <div class="acciones">
 
                                     <button
@@ -230,478 +242,177 @@
 
 </section>
 
-<!-- =========================================
-     PANEL LATERAL DE SERVICIOS SELECCIONADOS
-========================================= -->
+<!-- ===================== MIS SERVICIOS (mismo diseño que el carrito) ===================== -->
+@if (carritoAbierto && puedeSolicitar) {
 
-@if (carritoAbierto && esCliente) {
+    <div class="carrito-fondo"></div>
 
-    <div class="solicitudes-fondo"></div>
+    <aside class="carrito-panel" role="dialog" aria-modal="true"
+           [attr.aria-label]="enMostrador ? 'Nueva solicitud' : 'Mis servicios'">
 
-    <aside
-        class="solicitudes-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Mis servicios seleccionados">
-
-        <!-- ENCABEZADO -->
-        <header class="solicitudes-header">
-
-            <button
-                type="button"
-                class="solicitudes-volver"
-                [disabled]="solicitudEnviando"
-                (click)="cerrarCarrito()">
+        <header class="carrito-header">
+            <button type="button" class="carrito-volver" [disabled]="solicitudEnviando" (click)="cerrarCarrito()">
                 ← Volver
             </button>
-
-            <h2>Mis servicios</h2>
-
-            <span class="solicitudes-spacer"></span>
-
+            <h2>{{ enMostrador ? 'Nueva solicitud' : 'Mis servicios' }}</h2>
+            <span class="carrito-spacer"></span>
         </header>
 
-        <!-- CONTENIDO -->
-        <div class="solicitudes-cuerpo">
-
-            @if (serviciosSeleccionados.length === 0) {
-
-                <div class="solicitudes-vacio">
-
-                    <svg
-                        class="solicitudes-vacio-icono"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        aria-hidden="true">
-
-                        <rect
-                            x="5"
-                            y="4"
-                            width="14"
-                            height="18"
-                            rx="2"
-                            stroke="currentColor"
-                            stroke-width="1.5"/>
-
-                        <path
-                            d="M9 4.5V3.5C9 2.95 9.45 2.5 10 2.5H14C14.55 2.5 15 2.95 15 3.5V4.5"
-                            stroke="currentColor"
-                            stroke-width="1.5"/>
-
-                        <path
-                            d="M9 10H15M9 14H15M9 18H13"
-                            stroke="currentColor"
-                            stroke-width="1.5"
-                            stroke-linecap="round"/>
-
-                    </svg>
-
-                    <h3>No tienes servicios seleccionados</h3>
-
-                    <p>
-                        Selecciona los servicios que necesitas para continuar.
-                    </p>
-
-                </div>
-
-            } @else {
-
-                <!-- SERVICIOS SELECCIONADOS -->
-                @for (
-                    servicio of serviciosSeleccionados;
-                    track servicio.id_servicio
-                ) {
-
-                    <article class="solicitudes-item">
-
-                        <div class="solicitudes-fila">
-
-                            <div class="solicitudes-informacion">
-                                <strong class="solicitudes-nombre">
-                                    {{ servicio.nombre || 'Servicio sin nombre' }}
-                                </strong>
-                            
-                                <span class="solicitudes-categoria">
-                                    {{ obtenerCategoria(servicio.tipo) }}
-                                </span>
-                            </div>
-                            <button
-                                type="button"
-                                class="solicitudes-quitar"
-                                aria-label="Quitar servicio"
-                                [disabled]="solicitudEnviando"
-                                (click)="quitarServicio(servicio.id_servicio)">
-                                ×
-                            </button>
-
-                        </div>
-
-                        <div class="solicitudes-fila solicitudes-detalle">
-
-                            <span>Precio del servicio</span>
-                        
-                            <strong class="solicitudes-subtotal">
-                                ${{ formatearPrecio(servicio.costo) }}
-                            </strong>
-
-                        </div>
-
-                    </article>
-
-                }
-
-            }
-
-        </div>
-
-        <!-- RESUMEN Y FORMULARIO -->
-        <footer class="solicitudes-pie">
-
-            <div class="solicitudes-linea">
-                <span>Servicios seleccionados</span>
-                <strong>{{ cantidadSeleccionada }}</strong>
-            </div>
-
-            <div class="solicitudes-linea">
-                <span>Subtotal de servicios</span>
-                <strong>
-                    ${{ formatearPrecio(subtotalServicios) }}
-                </strong>
-            </div>
-
-            <div class="solicitudes-linea">
-                <span>Costo del lugar</span>
-                <strong>
-                    ${{ formatearPrecio(costoEntrega) }}
-                </strong>
-            </div>
-
-            <div class="solicitudes-total">
-
-                <span>Total estimado</span>
-
-                <strong>
-                    ${{ formatearPrecio(totalSeleccionado) }}
-                </strong>
-
-            </div>
-
-            <!-- MENSAJES DE SOLICITUD -->
-            @if (errorSolicitud) {
-                <div class="mensaje-solicitud error" role="alert">
-                    {{ errorSolicitud }}
-                </div>
-            }
+        <div class="carrito-cuerpo">
 
             @if (mensajeSolicitud) {
-                <div class="mensaje-solicitud exito" role="status">
-                    {{ mensajeSolicitud }}
-                </div>
+                <div class="exito-carrito" role="status">{{ mensajeSolicitud }}</div>
             }
 
-            @if (serviciosSeleccionados.length > 0) {
+            @if (serviciosSeleccionados.length === 0) {
+                <div class="carrito-vacio">
+                    <app-icono nombre="solicitudes" />
+                    <h3>No tienes servicios seleccionados</h3>
+                    <p>Selecciona los servicios que necesitas.</p>
+                </div>
+            } @else {
 
-                <div class="solicitud-separador"></div>
-
-                <!-- FORMULARIO -->
-                <form
-                    class="formulario-solicitud"
-                    #formulario="ngForm"
-                    (ngSubmit)="crearSolicitudes()">
-
-                    <div class="formulario-solicitud-encabezado">
-
-                        <h3>Datos de la solicitud</h3>
-
-                        <p>
-                            Comprueba los datos del destinatario. Puedes
-                            modificarlos si el servicio es para otra persona.
-                        </p>
-
-                    </div>
-
-                    <!-- NOMBRE -->
-                    <div class="campo-solicitud">
-
-                        <label for="nombreDestinatario">
-                            Nombre y apellidos
-                        </label>
-
-                    
-                        <input
-                            id="nombreDestinatario"
-                            type="text"
-                            name="nombreDestinatario"
-                            [(ngModel)]="nombreDestinatario"
-                            (ngModelChange)="nombreDestinatario = validarNombre($event)"
-                            (keydown)="bloquearCaracteresNombre($event)"
-                            placeholder="Nombre completo"
-                            autocomplete="name"
-                            maxlength="100"
-                            required/>
-                                
-                    </div>
-
-                    <!-- CI -->
-                    <div class="campo-solicitud">
-
-                        <label for="ciDestinatario">
-                            Carné de identidad
-                        </label>
-
-                        <input
-                            id="ciDestinatario"
-                            type="text"
-                            name="ciDestinatario"
-                            [(ngModel)]="ciDestinatario"
-                            (ngModelChange)="ciDestinatario = validarCarnet($event)"
-                            placeholder="11 dígitos"
-                            inputmode="numeric"
-                            maxlength="11"
-                            pattern="[0-9]{11}"
-                            autocomplete="off"
-                            required>
-
-                    </div>
-
-                    <!-- TELÉFONO -->
-                    <div class="campo-solicitud">
-
-                        <label for="telefonoDestinatario">
-                            Teléfono de contacto
-                        </label>
-
-                        <input
-                            id="telefonoDestinatario"
-                            type="tel"
-                            name="telefonoDestinatario"
-                            [(ngModel)]="telefonoDestinatario"
-                            (ngModelChange)="telefonoDestinatario = validarTelefono($event)"
-                            placeholder="8 dígitos"
-                            autocomplete="tel"
-                            inputmode="numeric"
-                            maxlength="8"
-                            pattern="[0-9]{8}"
-                            required>
-
-                    </div>
-
-                    <!-- DIRECCIÓN -->
-                    <div class="campo-solicitud">
-
-                        <label for="direccionServicio">
-                            Dirección donde se realizará el servicio
-                        </label>
-
-                        <textarea
-                            id="direccionServicio"
-                            name="direccionServicio"
-                            [(ngModel)]="direccionServicio"
-                            rows="2"
-                            maxlength="250"
-                            placeholder="Dirección completa"
-                            required></textarea>
-
-                    </div>
-
-                    <!-- LUGAR -->
-                    <div class="campo-solicitud">
-
-                        <label for="municipio">
-                            Lugar donde se realizará el servicio
-                        </label>
-
-                        @if (cargandoServiciosEntrega) {
-
-                            <div class="estado-municipio">
-                                Cargando lugares disponibles...
-                            </div>
-
-                        } @else if (errorServiciosEntrega) {
-
-                            <div class="error-municipio">
-                                {{ errorServiciosEntrega }}
-
-                                <button
-                                    type="button"
-                                    (click)="cargarServiciosEntrega()">
-                                    Reintentar
-                                </button>
-                            </div>
-
-                        } @else {
-
-                            <select
-                                id="municipio"
-                                name="municipio"
-                                [(ngModel)]="idServicioEntrega"
-                                required>
-
-                                <option value="">
-                                    Seleccione el lugar
-                                </option>
-
-                                @for (
-                                    servicio of serviciosEntrega;
-                                    track servicio.id_servicio
-                                ) {
-
-                                    <option [value]="servicio.id_servicio">
-                                        {{ servicio.nombre }}
-                                        · ${{ formatearPrecio(servicio.costo) }}
-                                    </option>
-
-                                }
-
-                            </select>
-
-                        }
-
-                    </div>
-
-                    <!-- FECHA -->
-                    <div class="campo-solicitud">
-
-                        <label>
-                            Fecha deseada del servicio
-                        </label>
-
-                        <div class="calendario-personalizado">
-
-                            <!-- ENCABEZADO -->
-                            <div class="calendario-encabezado">
-                            
-                                <button
-                                    type="button"
-                                    class="calendario-navegacion"
-                                    aria-label="Mes anterior"
-                                    [disabled]="esMesActual"
-                                    (click)="mesAnterior()">
-                                    ‹
-                                </button>
-                            
-                                <strong>
-                                    {{ nombreMesCalendario }}
-                                </strong>
-
-                                <button
-                                    type="button"
-                                    class="calendario-navegacion"
-                                    aria-label="Mes siguiente"
-                                    (click)="mesSiguiente()">
-                                    ›
-                                </button>
-
-                            </div>
-
-                            <!-- DÍAS -->
-                            <div class="calendario-grid">
-
-                                @for (
-                                    dia of diasSemana;
-                                    track dia
-                                ) {
-
-                                    <span class="calendario-dia-semana">
-                                        {{ dia }}
-                                    </span>
-
-                                }
-
-                                @for (
-                                    dia of diasCalendario;
-                                    track $index
-                                ) {
-
-                                    @if (dia === null) {
-
-                                        <span class="calendario-vacio"></span>
-
-                                    } @else {
-
-                                        <button
-                                            type="button"
-                                            class="calendario-dia"
-                                            [class.dia-seleccionado]="fechaSeleccionada === obtenerFechaDia(dia)"
-                                            [class.dia-domingo]="esDomingo(dia)"
-                                            [class.dia-hoy]="obtenerFechaDia(dia) === fechaHoy"
-                                            [disabled]="diaDeshabilitado(dia)"
-                                            [attr.aria-label]="'Día ' + dia"
-                                            [attr.aria-pressed]="fechaSeleccionada === obtenerFechaDia(dia)"
-                                            (click)="seleccionarDia(dia)">
-
-                                            {{ dia }}
-
-                                        </button>
-
-                                    }
-
-                                }
-
-                            </div>
-
-                            <small class="ayuda-fecha">
-                                No se permiten solicitudes para los domingos.
-                            </small>
-
+                @for (servicio of serviciosSeleccionados; track servicio.id_servicio) {
+                    <article class="carrito-item">
+                        <div class="carrito-fila">
+                            <strong class="carrito-nombre">{{ limpiarNombre(servicio.nombre) }}</strong>
+                            <button type="button" class="carrito-quitar"
+                                    aria-label="Quitar servicio"
+                                    [disabled]="solicitudEnviando"
+                                    (click)="quitarServicio(servicio.id_servicio)">×</button>
                         </div>
 
-                        <!-- HORA -->
-                        @if (fechaSeleccionada) {
+                        <div class="carrito-fila carrito-detalle">
+                            <span class="carrito-unitario">{{ obtenerCategoria(servicio.tipo) }}</span>
+                            <strong class="carrito-subtotal">${{ formatearPrecio(servicio.costo) }}</strong>
+                        </div>
+                    </article>
+                }
 
-                            <label for="horaProgramada">
-                                Hora deseada
-                            </label>
+                @if (enMostrador) {
+                    <app-datos-cliente
+                        [(datos)]="cliente"
+                        (elegido)="proponerDestinatario($event)" />
+                }
 
+                <section class="entrega-seccion">
+                    <h3 class="entrega-titulo">Datos de la solicitud</h3>
+
+                    <div class="formulario-entrega">
+
+                        <div class="campo-entrega">
+                            <span class="entrega-titulo">Día y hora del servicio</span>
+                            <app-selector-agenda [(valor)]="fechaProgramada" (valorChange)="errorSolicitud = ''" />
+                        </div>
+
+                        <div class="campo-entrega">
+                            <label for="municipio">Municipio / zona</label>
+
+                            @if (errorServiciosEntrega) {
+                                <small role="alert">{{ errorServiciosEntrega }}</small>
+                                <button type="button" class="boton-vaciar" (click)="cargarServiciosEntrega()">
+                                    Reintentar
+                                </button>
+                            } @else {
+                                <select id="municipio" [(ngModel)]="idServicioEntrega">
+                                    <option value="">
+                                        {{ cargandoServiciosEntrega ? 'Cargando zonas...' : 'Seleccione municipio' }}
+                                    </option>
+                                    @for (lugar of serviciosEntrega; track lugar.id_servicio) {
+                                        <option [value]="lugar.id_servicio">
+                                            {{ lugar.nombre }} · ${{ formatearPrecio(lugar.costo) }}
+                                        </option>
+                                    }
+                                </select>
+                            }
+                        </div>
+
+                        <div class="campo-entrega">
+                            <label for="nombreDestinatario">Quién recibe el servicio</label>
                             <input
-                                id="horaProgramada"
-                                type="time"
-                                name="horaProgramada"
-                                [(ngModel)]="horaSeleccionada"
-                                [min]="horaMinima"
-                                (ngModelChange)="actualizarFechaProgramada()"
-                                required>
+                                id="nombreDestinatario"
+                                type="text"
+                                maxlength="100"
+                                placeholder="Nombre y apellidos"
+                                [(ngModel)]="nombreDestinatario"
+                                (ngModelChange)="nombreDestinatario = validarNombre($event)"
+                                (keydown)="bloquearCaracteresNombre($event)">
+                        </div>
 
-                        }
+                        <div class="entrega-dos">
+                            <div class="campo-entrega">
+                                <label for="ciDestinatario">Carné de identidad</label>
+                                <input
+                                    id="ciDestinatario"
+                                    type="text"
+                                    inputmode="numeric"
+                                    maxlength="11"
+                                    placeholder="11 dígitos"
+                                    [(ngModel)]="ciDestinatario"
+                                    (ngModelChange)="ciDestinatario = validarCarnet($event)">
+                            </div>
+
+                            <div class="campo-entrega">
+                                <label for="telefonoDestinatario">Teléfono</label>
+                                <input
+                                    id="telefonoDestinatario"
+                                    type="tel"
+                                    inputmode="numeric"
+                                    maxlength="8"
+                                    placeholder="8 dígitos"
+                                    [(ngModel)]="telefonoDestinatario"
+                                    (ngModelChange)="telefonoDestinatario = validarTelefono($event)">
+                            </div>
+                        </div>
+
+                        <div class="campo-entrega">
+                            <label for="direccionServicio">Dirección del servicio</label>
+                            <textarea
+                                id="direccionServicio"
+                                rows="2"
+                                maxlength="250"
+                                placeholder="Calle, número, entre calles..."
+                                [(ngModel)]="direccionServicio"></textarea>
+                        </div>
 
                     </div>
-
-                    <!-- ENVIAR -->
-                    <button
-                        type="submit"
-                        class="boton-enviar-solicitud"
-                        [disabled]="
-                            solicitudEnviando ||
-                            cargandoServiciosEntrega ||
-                            !formularioSolicitudValido()
-                        ">
-
-                        @if (solicitudEnviando) {
-                            Enviando solicitud...
-                        } @else {
-                            Enviar solicitud
-                        }
-
-                    </button>
-
-                </form>
-
+                </section>
             }
 
-            <button
-                type="button"
-                class="boton-vaciar"
-                [disabled]="
-                    serviciosSeleccionados.length === 0 ||
-                    solicitudEnviando
-                "
-                (click)="vaciarSeleccion()">
-                Limpiar selección
+            @if (errorSolicitud) {
+                <div class="error-carrito" role="alert">{{ errorSolicitud }}</div>
+            }
+        </div>
+
+        <footer class="carrito-pie">
+            <div class="carrito-linea">
+                <span>Servicios ({{ cantidadSeleccionada }})</span>
+                <strong>${{ formatearPrecio(subtotalServicios) }}</strong>
+            </div>
+
+            <div class="carrito-linea">
+                <span>Costo del lugar</span>
+                <strong>${{ formatearPrecio(costoEntrega) }}</strong>
+            </div>
+
+            <div class="carrito-total">
+                <span>Total</span>
+                <strong>${{ formatearPrecio(totalSeleccionado) }}</strong>
+            </div>
+
+            <button type="button"
+                    class="boton-comprar"
+                    [disabled]="serviciosSeleccionados.length === 0 || solicitudEnviando"
+                    (click)="crearSolicitudes()">
+                {{ solicitudEnviando ? 'Enviando solicitud...' : (enMostrador ? 'Registrar solicitud' : 'Solicitar') }}
             </button>
 
+            <button type="button"
+                    class="boton-vaciar"
+                    [disabled]="serviciosSeleccionados.length === 0 || solicitudEnviando"
+                    (click)="vaciarSeleccion()">
+                Limpiar selección
+            </button>
         </footer>
-
     </aside>
-
 }

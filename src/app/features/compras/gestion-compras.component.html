@@ -1,0 +1,157 @@
+<section class="admin-page">
+    <header class="admin-header">
+        <div class="header-left">
+            <h1>Gestión de Compras</h1>
+            <p class="subtitulo">
+                {{ esDependiente
+                    ? 'Consulta las compras y registra las ventas del mostrador.'
+                    : 'Consulta las compras del vivero.' }}
+            </p>
+        </div>
+
+        @if (esDependiente) {
+            <a class="btn-nuevo" routerLink="/dependiente/compras/nueva">
+                <app-icono nombre="mas" />
+                Nueva compra
+            </a>
+        }
+    </header>
+
+    @if (mensaje()) {
+        <div class="aviso aviso-ok" role="status">{{ mensaje() }}</div>
+    }
+
+    @if (errorAccion()) {
+        <div class="aviso aviso-error" role="alert">{{ errorAccion() }}</div>
+    }
+
+    <div class="controles-filtros">
+        <div class="filtros-tipo">
+            <button type="button" [class.activo]="lista.estado() === ''" (click)="lista.filtrar('')">Todas</button>
+            @for (e of estados; track e.valor) {
+                <button type="button" [class.activo]="lista.estado() === e.valor" (click)="lista.filtrar(e.valor)">
+                    {{ e.filtro }}
+                </button>
+            }
+        </div>
+
+        <form class="buscador" role="search" (submit)="lista.buscar($event)">
+            <input
+                type="text"
+                placeholder="Buscar por cliente, código o producto..."
+                aria-label="Buscar compras"
+                [value]="lista.texto()"
+                (input)="lista.escribir($event)">
+            <button type="submit" aria-label="Buscar">
+                <app-icono nombre="buscar" />
+            </button>
+        </form>
+    </div>
+
+    <section class="tabla-bloque">
+        @if (cargando()) {
+            <div class="estado-tabla">
+                <span class="spinner"></span>
+                <p>Cargando compras...</p>
+            </div>
+        } @else if (error()) {
+            <div class="estado-tabla estado-error">
+                <p>{{ error() }}</p>
+                <button type="button" class="btn-reintentar" (click)="cargar()">Reintentar</button>
+            </div>
+        } @else if (lista.visibles().length === 0) {
+            <div class="estado-tabla">
+                <h3>No se encontraron compras</h3>
+            </div>
+        } @else {
+            <div class="tabla-contenedor">
+                <table class="tabla-servicios">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Productos</th>
+                            @if (esDependiente) {
+                                <th>Total</th>
+                            }
+                            <th>Entrega</th>
+                            <th>Fecha de gestión</th>
+                            <th>Fecha programada</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (c of lista.paginados(); track c.id_compra) {
+                            <tr>
+                                <td class="nombre">{{ nombre(c.usuario) || '—' }}</td>
+                                <td>{{ c.detalles.length }}</td>
+                                @if (esDependiente) {
+                                    <td class="precio">{{ dinero(c.total) }}</td>
+                                }
+                                <td>{{ entrega(c) ? 'Sí' : 'No' }}</td>
+                                <td>
+                                    {{ fecha(c.fecha_gestion) }}
+                                    <span class="secundario">{{ hora(c.fecha_gestion) }}</span>
+                                </td>
+                                <td>
+                                    @if (entrega(c)?.fecha_programada; as programada) {
+                                        {{ fecha(programada) }}
+                                        <span class="secundario">{{ hora(programada) }}</span>
+                                    } @else {
+                                        <span class="secundario">No programada</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (esDependiente) {
+                                        <select
+                                            [class]="'selector-estado tag-' + c.estado"
+                                            [attr.aria-label]="'Estado de la compra ' + c.id_compra"
+                                            [disabled]="guardando() === c.id_compra"
+                                            (change)="cambiarEstado(c, $event)">
+                                            @for (e of estados; track e.valor) {
+                                                <option [value]="e.valor" [selected]="e.valor === c.estado">{{ e.texto }}</option>
+                                            }
+                                        </select>
+                                    } @else {
+                                        <span [class]="'tag tag-' + c.estado">{{ textoEstado(c.estado) }}</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="acciones">
+                                        <button
+                                            type="button"
+                                            class="btn-icono btn-ver"
+                                            title="Ver"
+                                            [attr.aria-label]="'Ver compra ' + c.id_compra"
+                                            (click)="vista.set(c)">
+                                            <app-icono nombre="ojo" />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (lista.visibles().length > lista.porPagina) {
+                <footer class="tabla-pie">
+                    <span class="rango-texto">
+                        Mostrando {{ lista.desde() }}–{{ lista.hasta() }} de {{ lista.visibles().length }} compras
+                    </span>
+                    <div class="paginacion">
+                        <button type="button" class="btn-pagina" aria-label="Página anterior"
+                                [disabled]="lista.paginaActual() === 1" (click)="lista.mover(-1)">‹</button>
+                        <span class="btn-pagina pagina-actual">{{ lista.paginaActual() }}</span>
+                        <button type="button" class="btn-pagina" aria-label="Página siguiente"
+                                [disabled]="lista.paginaActual() === lista.totalPaginas()" (click)="lista.mover(1)">›</button>
+                    </div>
+                </footer>
+            }
+        }
+    </section>
+</section>
+
+@if (vista(); as compra) {
+    <app-detalle-compra [compra]="compra" (cerrar)="vista.set(null)" />
+}

@@ -258,7 +258,7 @@ export class RegistroComponent {
 
                 this.cargando = false;
 
-                this.router.navigate(['/']);
+                this.router.navigate(['/tienda']);
 
             },
 

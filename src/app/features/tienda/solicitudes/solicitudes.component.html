@@ -6,6 +6,14 @@
     </header>
 
     <!-- PESTAÑAS + BUSCADOR -->
+    @if (aviso()) {
+        <div class="aviso-accion" role="status">{{ aviso() }}</div>
+    }
+
+    @if (errorAccion()) {
+        <div class="aviso-accion error" role="alert">{{ errorAccion() }}</div>
+    }
+
     <div class="barra">
 
         <div class="filtros" role="group" aria-label="Filtrar por estado">
@@ -105,6 +113,7 @@
                             <th scope="col">Fecha de gestión</th>
                             <th scope="col">Fecha programada</th>
                             <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                     </thead>
 
@@ -155,6 +164,13 @@
                                             <span class="fecha-principal">
                                                 {{ formatearFechaProgramada(s.fecha_programada) }}
                                             </span>
+
+                                            <!-- Las antiguas se guardaron sin hora (00:00). -->
+                                            @if (formatearHora(s.fecha_programada) !== '12:00 am') {
+                                                <span class="fecha-hora">
+                                                    {{ formatearHora(s.fecha_programada) }}
+                                                </span>
+                                            }
                                         </div>
 
                                     } @else {
@@ -171,6 +187,21 @@
                                         [class]="'estado-badge estado-' + s.estado">
                                         {{ etiquetaEstado(s.estado) }}
                                     </span>
+                                </td>
+
+                                <!-- ACCIONES -->
+                                <td>
+                                    @if (sePuedeCancelar(s)) {
+                                        <button
+                                            type="button"
+                                            class="btn-cancelar-solicitud"
+                                            [disabled]="cancelando() === s.id_solicitud"
+                                            (click)="cancelar(s)">
+                                            Cancelar
+                                        </button>
+                                    } @else {
+                                        <span class="suave">—</span>
+                                    }
                                 </td>
 
                             </tr>

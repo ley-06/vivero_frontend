@@ -1,155 +1,140 @@
-<div class="pagina">
-    <div class="cabecera">
-        <div class="titulo-grupo">
+<section class="form-page">
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <div>
             <h1>{{ titulo }}</h1>
             <p class="subtitulo">{{ subtitulo }}</p>
         </div>
 
-        <a routerLink="/admin/servicios" class="btn btn-secundario">
-            ← Volver
+        <a class="btn-volver" routerLink="/admin/servicios">
+            <app-icono nombre="volver" />
+            Volver
         </a>
-    </div>
+    </header>
 
     @if (cargando) {
-        <div class="estado-carga">
+
+        <div class="estado">
             <div class="spinner"></div>
             <p>Cargando servicio...</p>
         </div>
+
     } @else {
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="formulario-card">
-            <div class="seccion">
-                <div class="seccion-titulo">
-                    <span class="icono-seccion">🌿</span>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate autocomplete="off">
+
+            <div class="tarjeta">
+
+                <div class="tarjeta-encabezado">
+                    <app-icono nombre="servicios" />
                     <h2>Información del servicio</h2>
                 </div>
 
-                <div class="campos">
-                    <div class="campo">
+                @if (error) {
+                    <div class="aviso" role="alert">
+                        {{ error }}
+                    </div>
+                }
+
+                <div class="contenido">
+
+                    <div class="fila">
                         <label for="tipo">
-                            <span class="label-icono">🏷️</span>
-                            Tipo <span class="requerido">*</span>
+                            <app-icono nombre="etiqueta" />
+                            Tipo <em>*</em>
                         </label>
-                        <select
-                            id="tipo"
-                            formControlName="tipo"
-                            class="input"
-                            [class.invalido]="esInvalido('tipo')"
-                        >
+
+                        <select id="tipo" formControlName="tipo">
                             @for (t of tipos; track t.valor) {
                                 <option [value]="t.valor">{{ t.etiqueta }}</option>
                             }
                         </select>
-                        @if (esInvalido('tipo')) {
-                            <span class="error-msg">{{ mensajeError('tipo') }}</span>
-                        }
                     </div>
 
-                    <div class="campo">
+                    <div class="fila">
                         <label for="nombre">
-                            <span class="label-icono">📝</span>
-                            Nombre <span class="requerido">*</span>
+                            <app-icono nombre="servicios" />
+                            Nombre <em>*</em>
                         </label>
+
                         <input
                             id="nombre"
                             type="text"
-                            formControlName="nombre"
-                            class="input"
-                            placeholder="Ej: Poda de árboles frutales"
-                            [class.invalido]="esInvalido('nombre')"
                             maxlength="150"
-                        />
-                        @if (esInvalido('nombre')) {
-                            <span class="error-msg">{{ mensajeError('nombre') }}</span>
-                        }
+                            placeholder="Ej: Poda de árboles frutales"
+                            formControlName="nombre">
                     </div>
 
-                    <div class="campo">
+                    <div class="fila">
                         <label for="costo">
-                            <span class="label-icono">💰</span>
-                            Costo <span class="requerido">*</span>
+                            <app-icono nombre="dinero" />
+                            Costo <em>*</em>
                         </label>
+
                         <input
                             id="costo"
                             type="number"
-                            formControlName="costo"
-                            class="input"
-                            placeholder="0.00"
                             min="0"
                             step="0.01"
-                            [class.invalido]="esInvalido('costo')"
-                        />
-                        @if (esInvalido('costo')) {
-                            <span class="error-msg">{{ mensajeError('costo') }}</span>
-                        }
+                            placeholder="0.00"
+                            formControlName="costo">
                     </div>
 
-                    <div class="campo campo-completo">
+                    <div class="fila">
+                        <span class="etiqueta-campo">
+                            <app-icono nombre="escudo" />
+                            Disponibilidad
+                        </span>
+
+                        <label class="disponibilidad">
+                            <input type="checkbox" role="switch" formControlName="activo">
+                            <span>
+                                {{ form.value.activo ? 'Activo' : 'Inactivo' }}
+                                <small>
+                                    {{ form.value.activo ? 'Visible para los clientes' : 'Oculto para los clientes' }}
+                                </small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="fila fila-completa">
                         <label for="descripcion">
-                            <span class="label-icono">📄</span>
+                            <app-icono nombre="solicitudes" />
                             Descripción
                         </label>
+
                         <textarea
                             id="descripcion"
-                            formControlName="descripcion"
-                            class="input textarea"
-                            placeholder="Describe el servicio, duración aproximada, qué incluye..."
                             rows="4"
-                        ></textarea>
+                            placeholder="Describe el servicio, duración aproximada, qué incluye..."
+                            formControlName="descripcion"></textarea>
                     </div>
+
                 </div>
+
+                <p class="nota-obligatorios">
+                    <em>*</em> Los campos marcados son obligatorios.
+                </p>
+
             </div>
 
-            <div class="seccion disponibilidad">
-                <div class="disponibilidad-contenido">
-                    <div class="disponibilidad-texto">
-                        <span class="icono-disp">🟢</span>
-                        <div>
-                            <strong>Disponibilidad</strong>
-                            <p>Controla si el servicio está visible para los clientes.</p>
-                        </div>
-                    </div>
+            <!-- BOTONES -->
+            <div class="acciones">
 
-                    <div class="toggle-grupo">
-                        <span class="toggle-label" [class.activo]="form.value.activo">
-                            {{ form.value.activo ? 'Activo' : 'Inactivo' }}
-                        </span>
-                        <label class="switch">
-                            <input type="checkbox" formControlName="activo" />
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
+                <a class="btn-cancelar" routerLink="/admin/servicios">
+                    <app-icono nombre="cerrar" />
+                    Cancelar
+                </a>
 
-            @if (error) {
-                <div class="alerta-error">
-                    {{ error }}
-                </div>
-            }
-
-            <div class="acciones-form">
-                <button
-                    type="button"
-                    class="btn btn-secundario"
-                    (click)="cancelar()"
-                    [disabled]="enviando"
-                >
-                    ✕ Cancelar
+                <button type="submit" class="btn-guardar" [disabled]="enviando">
+                    <app-icono nombre="guardar" />
+                    {{ enviando ? 'Guardando…' : textoBoton }}
                 </button>
 
-                <button
-                    type="submit"
-                    class="btn btn-primario"
-                    [disabled]="enviando || form.invalid"
-                >
-                    @if (enviando) {
-                        <span class="spinner-btn"></span>
-                        Guardando...
-                    } @else {
-                        💾 {{ textoBoton }}
-                    }
-                </button>
             </div>
+
         </form>
     }
-</div>
+
+</section>

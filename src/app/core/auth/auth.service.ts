@@ -108,6 +108,30 @@ export interface CambiarContrasenaResponse {
 }
 
 // ==========================================
+// PERFILES
+// ==========================================
+
+export const esDependiente = (usuario: UsuarioAuth | null): boolean =>
+    usuario?.rol === 'trabajador' &&
+    usuario.trabajador?.especialidad === 'dependiente';
+
+// Primera opción del menú de cada perfil.
+export const rutaInicial = (usuario: UsuarioAuth | null): string => {
+    switch (usuario?.rol) {
+        case 'cliente':
+            return '/tienda';
+        case 'administrador':
+            return '/admin/productos';
+        case 'trabajador':
+            return esDependiente(usuario)
+                ? '/dependiente/compras'
+                : '/trabajador/solicitudes';
+        default:
+            return '/';
+    }
+};
+
+// ==========================================
 // SERVICIO DE AUTENTICACIÓN
 // ==========================================
 
@@ -298,6 +322,11 @@ export class AuthService {
 
         sessionStorage.removeItem('token');
         sessionStorage.removeItem('usuario');
+
+        // Carrito, entrega y servicios elegidos no deben pasar al siguiente usuario.
+        Object.keys(sessionStorage)
+            .filter(clave => clave.startsWith('floralab_'))
+            .forEach(clave => sessionStorage.removeItem(clave));
     }
 
     // ==========================================
@@ -353,3 +382,31 @@ export const adminGuard: CanActivateFn = () => {
 
     return true;
 };
+
+// ==========================================
+// PROTECCIÓN DE RUTAS DEL TRABAJADOR
+// ==========================================
+
+const trabajadorGuard = (dependiente: boolean): CanActivateFn => () => {
+
+    const authService = inject(AuthService);
+    const router = inject(Router);
+
+    if (!authService.estaAutenticado()) {
+        return router.createUrlTree(['/login']);
+    }
+
+    const usuario = authService.obtenerUsuario();
+
+    if (usuario?.rol !== 'trabajador' || esDependiente(usuario) !== dependiente) {
+        return router.createUrlTree([rutaInicial(usuario)]);
+    }
+
+    return true;
+};
+
+// Trabajadores con especialidad de servicio.
+export const especialistaGuard = trabajadorGuard(false);
+
+// Trabajador de mostrador.
+export const dependienteGuard = trabajadorGuard(true);

@@ -16,6 +16,7 @@ type FiltroEstado =
     | 'pendiente'
     | 'en_proceso'
     | 'completado'
+    | 'incumplida'
     | 'cancelado';
 
 interface SolicitudCliente {
@@ -55,6 +56,7 @@ export class SolicitudesComponent implements OnInit {
         { valor: 'pendiente', texto: 'Pendiente' },
         { valor: 'en_proceso', texto: 'En proceso' },
         { valor: 'completado', texto: 'Entregado' },
+        { valor: 'incumplida', texto: 'Incumplida' },
         { valor: 'cancelado', texto: 'Cancelado' }
     ];
 
@@ -134,6 +136,42 @@ export class SolicitudesComponent implements OnInit {
 
         return `Mostrando ${inicio}-${fin} de ${total} solicitudes`;
     });
+
+    aviso = signal('');
+    errorAccion = signal('');
+    cancelando = signal(0);
+
+    sePuedeCancelar(solicitud: SolicitudCliente): boolean {
+        return solicitud.estado === 'pendiente' || solicitud.estado === 'en_proceso';
+    }
+
+    cancelar(solicitud: SolicitudCliente): void {
+        const servicio = solicitud.servicio?.nombre ?? 'este servicio';
+
+        if (this.cancelando() || !confirm(`¿Cancelar la solicitud de "${servicio}"? No se puede deshacer.`)) {
+            return;
+        }
+
+        this.errorAccion.set('');
+        this.cancelando.set(solicitud.id_solicitud);
+
+        this.http
+            .patch<{ message: string }>(`${this.solicitudesUrl}/${solicitud.id_solicitud}/cancelar`, {})
+            .subscribe({
+                next: respuesta => {
+                    this.cancelando.set(0);
+                    this.aviso.set(respuesta.message);
+                    setTimeout(() => this.aviso.set(''), 4000);
+                    this.solicitudes.update(lista => lista.map(s =>
+                        s.id_solicitud === solicitud.id_solicitud ? { ...s, estado: 'cancelado' } : s
+                    ));
+                },
+                error: error => {
+                    this.cancelando.set(0);
+                    this.errorAccion.set(error.error?.message ?? 'No se pudo cancelar la solicitud.');
+                }
+            });
+    }
 
     paginaAnterior(): void {
         if (this.paginaActual() > 1) {

@@ -11,6 +11,10 @@ import { finalize } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { IconoComponent } from '../../../../shared/icono/icono.component';
+import {
+    SeccionDetalle,
+    VentanaDetalleComponent
+} from '../../../../shared/ventana-detalle/ventana-detalle.component';
 
 type Rol = 'administrador' | 'trabajador' | 'cliente';
 type FiltroRol = '' | Rol;
@@ -57,7 +61,7 @@ const ESPECIALIDADES: Record<string, string> = {
 @Component({
     selector: 'app-usuarios-admin',
     standalone: true,
-    imports: [RouterLink, IconoComponent],
+    imports: [RouterLink, IconoComponent, VentanaDetalleComponent],
     templateUrl: './usuarios-admin.component.html',
     styleUrl: './usuarios-admin.component.css'
 })
@@ -506,7 +510,7 @@ export class UsuariosAdminComponent implements OnInit {
     // DETALLES SEGÚN EL ROL
     // =====================================================
 
-    detalles(
+    private detalles(
         usuario: UsuarioFila
     ): { etiqueta: string; valor: string }[] {
 
@@ -554,6 +558,46 @@ export class UsuariosAdminComponent implements OnInit {
             {
                 etiqueta: 'Acceso',
                 valor: 'Total'
+            }
+        ];
+    }
+
+    // =====================================================
+    // VER DETALLE
+    // =====================================================
+
+    usuarioVisto = signal<UsuarioFila | null>(null);
+
+    verDetalle(usuario: UsuarioFila): void {
+        this.usuarioVisto.set(usuario);
+    }
+
+    cerrarDetalle(): void {
+        this.usuarioVisto.set(null);
+    }
+
+    seccionesDetalle(usuario: UsuarioFila): SeccionDetalle[] {
+
+        const titulos: Record<Rol, string> = {
+            administrador: 'Permisos',
+            trabajador: 'Información laboral',
+            cliente: 'Información del cliente'
+        };
+
+        return [
+            {
+                titulo: 'Cuenta',
+                campos: [
+                    { etiqueta: 'Nombre', valor: this.valor(usuario.nombre) },
+                    { etiqueta: 'Apellidos', valor: this.valor(usuario.apellidos) },
+                    { etiqueta: 'Usuario', valor: this.valor(usuario.usuario) },
+                    { etiqueta: 'Teléfono', valor: this.valor(usuario.telefono) },
+                    { etiqueta: 'Rol', valor: this.etiquetaRol(usuario.rol) }
+                ]
+            },
+            {
+                titulo: titulos[usuario.rol],
+                campos: this.detalles(usuario)
             }
         ];
     }

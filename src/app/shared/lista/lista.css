@@ -1,0 +1,120 @@
+/* Complemento del diseño de la gestión de servicios para las demás listas. */
+
+.aviso-pendiente {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border: 1px solid #f2dca4;
+    border-radius: 10px;
+    background: #fff6d9;
+    color: #7a5a0a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aviso-info {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border: 1px solid #cde5d8;
+    border-radius: 10px;
+    background: #e9f6ef;
+    color: #0b5a3a;
+    font-size: 13px;
+}
+
+.secundario {
+    display: block;
+    margin-top: 2px;
+    color: #829087;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tag-pendiente { background: #fff3d6; color: #8a6100; }
+.tag-en_proceso, .tag-confirmada { background: #e4edfc; color: #2f559c; }
+.tag-completado, .tag-pagada { background: #e5f4ed; color: #007149; }
+.tag-incumplida { background: #fdeaea; color: #a33232; }
+.tag-cancelado, .tag-cancelada { background: #eef0ef; color: #69736d; }
+
+.importe-positivo { color: #007149; font-weight: 700; }
+.importe-negativo { color: #b23a3a; font-weight: 700; }
+.porcentaje { margin-left: 6px; }
+
+.btn-descuento { background: #fff1df; color: #a66b20; }
+.btn-descuento:hover { background: #ffe6c4; }
+
+.btn-accion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 8px;
+    background: #007149;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-accion:hover:not(:disabled) { background: #005b3b; }
+.btn-accion.peligro { background: #b23a3a; }
+.btn-accion.neutro { border: 1px solid #dce7df; background: #fff; color: #42574a; }
+.btn-accion:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Formularios dentro de la ventana de detalle */
+.formulario-ventana {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.formulario-ventana label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #405b49;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.formulario-ventana input,
+.formulario-ventana select,
+.formulario-ventana textarea {
+    padding: 10px 12px;
+    border: 1px solid #dce7df;
+    border-radius: 9px;
+    color: #263c31;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.botones-ventana {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.error-ventana {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 12px;
+}
+
+.selector-estado {
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+a.btn-nuevo {
+    text-decoration: none;
+}

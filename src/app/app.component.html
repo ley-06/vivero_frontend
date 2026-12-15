@@ -37,16 +37,11 @@
                     </a>
                 }
 
-                               <!-- ========== ADMINISTRADOR ========== -->
+                <!-- ========== ADMINISTRADOR ========== -->
                 @if (esAdministrador) {
                     <a routerLink="/admin/productos" routerLinkActive="activo">
                         <app-icono nombre="hoja" />
                         <span>Productos</span>
-                    </a>
-
-                    <a routerLink="/admin/usuarios" routerLinkActive="activo">
-                        <app-icono nombre="usuarios" />
-                        <span>Usuarios</span>
                     </a>
 
                     <a routerLink="/admin/servicios" routerLinkActive="activo">
@@ -63,18 +58,46 @@
                         <app-icono nombre="solicitudes" />
                         <span>Solicitudes</span>
                     </a>
+
+                    <a routerLink="/admin/estadisticas" routerLinkActive="activo">
+                        <app-icono nombre="estadisticas" />
+                        <span>Estadísticas</span>
+                    </a>
+
+                    <a routerLink="/admin/nomina" routerLinkActive="activo">
+                        <app-icono nombre="nomina" />
+                        <span>Nómina</span>
+                    </a>
+
+                    <a routerLink="/admin/usuarios" routerLinkActive="activo">
+                        <app-icono nombre="usuarios" />
+                        <span>Usuarios</span>
+                    </a>
                 }
 
-                <!-- ========== TRABAJADOR ========== -->
-                @if (esTrabajador) {
+                <!-- ========== ESPECIALISTA ========== -->
+                @if (esEspecialista) {
                     <a routerLink="/trabajador/solicitudes" routerLinkActive="activo">
                         <app-icono nombre="solicitudes" />
                         <span>Solicitudes</span>
                     </a>
 
-                    <a routerLink="/trabajador/compras" routerLinkActive="activo">
+                    <a routerLink="/trabajador/ingresos" routerLinkActive="activo">
+                        <app-icono nombre="nomina" />
+                        <span>Mis ingresos</span>
+                    </a>
+                }
+
+                <!-- ========== DEPENDIENTE ========== -->
+                @if (esDependiente) {
+                    <a routerLink="/dependiente/compras" routerLinkActive="activo">
                         <app-icono nombre="carrito" />
                         <span>Compras</span>
+                    </a>
+
+                    <a routerLink="/dependiente/servicios" routerLinkActive="activo">
+                        <app-icono nombre="servicios" />
+                        <span>Servicios</span>
                     </a>
                 }
 

@@ -7,7 +7,11 @@ import {
     RouterOutlet
 } from '@angular/router';
 
-import { AuthService, RolUsuario } from './core/auth/auth.service';
+import {
+    AuthService,
+    RolUsuario,
+    esDependiente
+} from './core/auth/auth.service';
 import { IconoComponent } from './shared/icono/icono.component';
 
 @Component({
@@ -50,8 +54,12 @@ export class AppComponent {
         return this.rol === 'administrador';
     }
 
-    get esTrabajador(): boolean {
-        return this.rol === 'trabajador';
+    get esDependiente(): boolean {
+        return esDependiente(this.usuario);
+    }
+
+    get esEspecialista(): boolean {
+        return this.rol === 'trabajador' && !this.esDependiente;
     }
 
     get nombreCompleto(): string {

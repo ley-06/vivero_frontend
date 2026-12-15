@@ -357,9 +357,9 @@ export class CompraDetalleComponent implements OnInit {
     const dia = String(fecha.getDate()).padStart(2, '0');
 
     const meses = [
-      'Jan', 'Feb', 'Mar', 'Apr',
-      'May', 'Jun', 'Jul', 'Aug',
-      'Sep', 'Oct', 'Nov', 'Dec'
+      'ene', 'feb', 'mar', 'abr',
+      'may', 'jun', 'jul', 'ago',
+      'sep', 'oct', 'nov', 'dic'
     ];
 
     const mes = meses[fecha.getMonth()];

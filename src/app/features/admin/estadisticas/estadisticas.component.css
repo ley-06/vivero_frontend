@@ -1,0 +1,68 @@
+.pestanas {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e7ece8;
+}
+
+.pestanas button {
+    padding: 8px 14px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #68796d;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pestanas button.activo {
+    border-bottom-color: #007149;
+    color: #007149;
+}
+
+.tops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 20px;
+}
+
+.tops p {
+    margin-bottom: 8px;
+}
+
+.puesto {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e5f4ed;
+    color: #007149;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.puesto.destacado {
+    background: #007149;
+    color: #fff;
+}
+
+.medidor {
+    width: 90px;
+}
+
+.medidor div {
+    height: 6px;
+    border-radius: 4px;
+    background: #e5efe9;
+}
+
+.medidor span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: #007149;
+}
+

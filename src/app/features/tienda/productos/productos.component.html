@@ -214,13 +214,10 @@
                         <div class="formulario-entrega">
 
                             <div class="campo-entrega">
-                                <label for="fechaEntrega">Fecha de entrega (lunes a sábado)</label>
-                                <input
-                                    id="fechaEntrega"
-                                    type="date"
-                                    [min]="obtenerFechaMinima()"
-                                    [(ngModel)]="fechaEntrega"
-                                    (change)="guardarDatosEntrega()">
+                                <span class="entrega-titulo">Día y hora de entrega</span>
+                                <app-selector-agenda
+                                    [(valor)]="fechaEntrega"
+                                    (valorChange)="guardarDatosEntrega()" />
                             </div>
 
                             <div class="campo-entrega">

@@ -1,0 +1,236 @@
+<section class="admin-page">
+    <header class="admin-header">
+        <div class="header-left">
+            <h1>Gestión de Solicitudes</h1>
+            <p class="subtitulo">Controla los trabajadores asignados, las comisiones y los incumplimientos.</p>
+        </div>
+    </header>
+
+    @if (mensaje()) {
+        <div class="aviso aviso-ok" role="status">{{ mensaje() }}</div>
+    }
+
+    @if (errorAccion()) {
+        <div class="aviso aviso-error" role="alert">{{ errorAccion() }}</div>
+    }
+
+    @if (pendientesDeDescuento(); as total) {
+        <div class="aviso-pendiente" role="alert">
+            ⚠ {{ total === 1
+                ? '1 solicitud incumplida espera que registres el descuento al trabajador.'
+                : total + ' solicitudes incumplidas esperan que registres el descuento al trabajador.' }}
+        </div>
+    }
+
+    <div class="controles-filtros">
+        <div class="filtros-tipo">
+            <button type="button" [class.activo]="lista.estado() === ''" (click)="lista.filtrar('')">Todas</button>
+            @for (e of estados; track e.valor) {
+                <button type="button" [class.activo]="lista.estado() === e.valor" (click)="lista.filtrar(e.valor)">
+                    {{ e.filtro }}
+                </button>
+            }
+        </div>
+
+        <form class="buscador" role="search" (submit)="lista.buscar($event)">
+            <input
+                type="text"
+                placeholder="Buscar cliente o servicio..."
+                aria-label="Buscar solicitudes"
+                [value]="lista.texto()"
+                (input)="lista.escribir($event)">
+            <button type="submit" aria-label="Buscar">
+                <app-icono nombre="buscar" />
+            </button>
+        </form>
+    </div>
+
+    <section class="tabla-bloque">
+        @if (cargando()) {
+            <div class="estado-tabla">
+                <span class="spinner"></span>
+                <p>Cargando solicitudes...</p>
+            </div>
+        } @else if (error()) {
+            <div class="estado-tabla estado-error">
+                <p>{{ error() }}</p>
+                <button type="button" class="btn-reintentar" (click)="cargar()">Reintentar</button>
+            </div>
+        } @else if (lista.visibles().length === 0) {
+            <div class="estado-tabla">
+                <h3>No se encontraron solicitudes</h3>
+            </div>
+        } @else {
+            <div class="tabla-contenedor">
+                <table class="tabla-servicios">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Fecha programada</th>
+                            <th>Trabajador</th>
+                            <th>Estado</th>
+                            <th>Comisión / descuento</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (s of lista.paginados(); track s.id_solicitud) {
+                            <tr>
+                                <td class="nombre">{{ cliente(s) }}</td>
+                                <td>
+                                    {{ s.servicio?.nombre }}
+                                    <span class="secundario">{{ dinero(s.costo_servicio) }}</span>
+                                </td>
+                                <td>
+                                    {{ s.fecha_programada ? fecha(s.fecha_programada) : 'No programada' }}
+                                    <span class="secundario">{{ hora(s.fecha_programada) }}</span>
+                                </td>
+                                <td>{{ nombre(s.trabajador?.usuario) || 'Sin asignar' }}</td>
+                                <td>
+                                    <span class="tag" [class]="'tag tag-' + s.estado">{{ textoEstado(s.estado) }}</span>
+                                    @if (descuentoPendiente(s)) {
+                                        <span class="secundario">Descuento pendiente</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (s.estado === 'completado' && s.porcentaje_comision) {
+                                        <span class="importe-positivo">{{ dinero(s.comision_trabajador) }}</span>
+                                        <span class="tag tag-completado porcentaje">{{ s.porcentaje_comision }} %</span>
+                                    } @else if (s.estado === 'incumplida' && !descuentoPendiente(s)) {
+                                        <span class="importe-negativo">− {{ dinero(s.descuento_incumplimiento) }}</span>
+                                    } @else {
+                                        —
+                                    }
+                                </td>
+                                <td>
+                                    <div class="acciones">
+                                        <button
+                                            type="button"
+                                            class="btn-icono btn-ver"
+                                            title="Ver"
+                                            [attr.aria-label]="'Ver solicitud ' + s.id_solicitud"
+                                            (click)="verDetalle(s)">
+                                            <app-icono nombre="ojo" />
+                                        </button>
+
+                                        @if (estaAbierta(s)) {
+                                            <button
+                                                type="button"
+                                                class="btn-icono btn-eliminar"
+                                                title="Cancelar solicitud"
+                                                [attr.aria-label]="'Cancelar la solicitud ' + s.id_solicitud"
+                                                (click)="cancelar(s)">
+                                                <app-icono nombre="cerrar" />
+                                            </button>
+                                        }
+
+                                        @if (s.estado === 'incumplida') {
+                                            <button
+                                                type="button"
+                                                class="btn-icono btn-descuento"
+                                                title="Registrar descuento"
+                                                [attr.aria-label]="'Registrar descuento de la solicitud ' + s.id_solicitud"
+                                                (click)="abrirDescuento(s)">
+                                                <app-icono nombre="mazo" />
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (lista.visibles().length > lista.porPagina) {
+                <footer class="tabla-pie">
+                    <span class="rango-texto">
+                        Mostrando {{ lista.desde() }}–{{ lista.hasta() }} de {{ lista.visibles().length }} solicitudes
+                    </span>
+                    <div class="paginacion">
+                        <button type="button" class="btn-pagina" aria-label="Página anterior"
+                                [disabled]="lista.paginaActual() === 1" (click)="lista.mover(-1)">‹</button>
+                        <span class="btn-pagina pagina-actual">{{ lista.paginaActual() }}</span>
+                        <button type="button" class="btn-pagina" aria-label="Página siguiente"
+                                [disabled]="lista.paginaActual() === lista.totalPaginas()" (click)="lista.mover(1)">›</button>
+                    </div>
+                </footer>
+            }
+        }
+    </section>
+</section>
+
+@if (vista(); as s) {
+    <app-ventana-detalle
+        [titulo]="'Solicitud #' + s.id_solicitud"
+        [subtitulo]="s.servicio?.nombre ?? ''"
+        icono="solicitudes"
+        [secciones]="secciones(s)"
+        (cerrar)="vista.set(null)">
+
+        @if (candidatos(); as lista) {
+            <div class="formulario-ventana">
+                @if (lista.length === 0) {
+                    <div class="error-ventana">No hay trabajadores con la especialidad de este servicio.</div>
+                } @else {
+                    <label>
+                        Asignar trabajador
+                        <select (change)="elegirTrabajador($event)">
+                            <option value="0">Elige un trabajador</option>
+                            @for (c of lista; track c.id_trabajador) {
+                                <option [value]="c.id_trabajador" [disabled]="c.ocupado">
+                                    {{ c.nombre }} · {{ c.abiertas }} abiertas{{ c.ocupado ? ' · ocupado a esa hora' : '' }}
+                                </option>
+                            }
+                        </select>
+                    </label>
+
+                    <div class="botones-ventana">
+                        <button type="button" class="btn-accion" [disabled]="!elegido() || guardando()" (click)="asignar()">
+                            Asignar
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (errorVentana()) {
+            <div class="formulario-ventana">
+                <div class="error-ventana" role="alert">{{ errorVentana() }}</div>
+            </div>
+        }
+    </app-ventana-detalle>
+}
+
+@if (aDescontar(); as s) {
+    <app-ventana-detalle
+        titulo="Registrar descuento"
+        [subtitulo]="s.servicio?.nombre + ' · ' + (nombre(s.trabajador?.usuario) || 'Sin trabajador')"
+        icono="mazo"
+        (cerrar)="aDescontar.set(null)">
+
+        <form class="formulario-ventana" (submit)="guardarDescuento($event)">
+            <label>
+                Monto a descontar del salario
+                <input type="number" min="0" step="0.01" placeholder="0.00"
+                       [value]="monto()" (input)="escribirMonto($event)">
+            </label>
+
+            <label>
+                Motivo
+                <textarea rows="3" maxlength="1000" placeholder="Describe el incumplimiento..."
+                          [value]="motivo()" (input)="escribirMotivo($event)"></textarea>
+            </label>
+
+            @if (errorVentana()) {
+                <div class="error-ventana" role="alert">{{ errorVentana() }}</div>
+            }
+
+            <div class="botones-ventana">
+                <button type="button" class="btn-accion neutro" (click)="aDescontar.set(null)">Cancelar</button>
+                <button type="submit" class="btn-accion peligro" [disabled]="guardando()">Guardar descuento</button>
+            </div>
+        </form>
+    </app-ventana-detalle>
+}

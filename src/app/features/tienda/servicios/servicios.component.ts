@@ -6,7 +6,16 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService, esDependiente } from '../../../core/auth/auth.service';
+import { errorAgenda } from '../../../shared/agenda/agenda';
+import { SelectorAgendaComponent } from '../../../shared/agenda/selector-agenda.component';
+import { IconoComponent } from '../../../shared/icono/icono.component';
+import {
+    DatosCliente,
+    DatosClienteComponent,
+    clienteVacio,
+    errorCliente
+} from '../../dependiente/datos-cliente/datos-cliente.component';
 
 // =====================================================
 // INTERFACES
@@ -48,9 +57,10 @@ interface CrearSolicitudDTO {
 
 type CategoriaServicio =
     | 'todos'
-    | 'diseno'
-    | 'jardineria'
-    | 'mantenimiento';
+    | 'poda'
+    | 'mantenimiento'
+    | 'siembra'
+    | 'diseno';
 
 // =====================================================
 // COMPONENTE
@@ -61,10 +71,16 @@ type CategoriaServicio =
     standalone: true,
     imports: [
         CommonModule,
-        FormsModule
+        FormsModule,
+        IconoComponent,
+        SelectorAgendaComponent,
+        DatosClienteComponent
     ],
     templateUrl: './servicios.component.html',
-    styleUrl: './servicios.component.css'
+    styleUrls: [
+        './servicios.component.css',
+        '../../../shared/panel-lateral/panel-lateral.css'
+    ]
 })
 export class ServiciosComponent implements OnInit {
 
@@ -123,38 +139,14 @@ export class ServiciosComponent implements OnInit {
     direccionServicio = '';
 
     fechaProgramada = '';
-    fechaSeleccionada = '';
-    horaSeleccionada = '';
+
+    // Solo en mostrador (dependiente).
+    cliente: DatosCliente = clienteVacio();
 
     solicitudEnviando = false;
     mensajeSolicitud = '';
     errorSolicitud = '';
 
-    // =====================================================
-    // CALENDARIO
-    // =====================================================
-
-    mesCalendario = new Date().getMonth();
-    anioCalendario = new Date().getFullYear();
-
-    readonly diasSemana = [
-        'Lun',
-        'Mar',
-        'Mié',
-        'Jue',
-        'Vie',
-        'Sáb',
-        'Dom'
-    ];
-    
-    get esMesActual(): boolean {
-    const hoy = new Date();
-
-    return (
-        this.anioCalendario === hoy.getFullYear() &&
-        this.mesCalendario === hoy.getMonth()
-    );
-}
     // =====================================================
     // INICIALIZACIÓN
     // =====================================================
@@ -163,7 +155,7 @@ export class ServiciosComponent implements OnInit {
         this.cargarDatosDestinatario();
         this.cargarServicios();
 
-        if (this.esCliente) {
+        if (this.puedeSolicitar) {
             this.cargarServiciosEntrega();
         }
     }
@@ -180,174 +172,20 @@ export class ServiciosComponent implements OnInit {
         return this.usuarioActual?.rol === 'cliente';
     }
 
-    // =====================================================
-    // FECHA ACTUAL
-    // =====================================================
-
-    get fechaHoy(): string {
-        const hoy = new Date();
-
-        return [
-            hoy.getFullYear(),
-            String(hoy.getMonth() + 1).padStart(2, '0'),
-            String(hoy.getDate()).padStart(2, '0')
-        ].join('-');
+    get enMostrador(): boolean {
+        return esDependiente(this.usuarioActual);
     }
 
-    get horaMinima(): string {
-        if (this.fechaSeleccionada !== this.fechaHoy) {
-            return '00:00';
-        }
-
-        const ahora = new Date();
-
-        return (
-            `${String(ahora.getHours()).padStart(2, '0')}:` +
-            `${String(ahora.getMinutes()).padStart(2, '0')}`
-        );
+    // El cliente pide para sí; el dependiente, a nombre de un cliente.
+    get puedeSolicitar(): boolean {
+        return this.esCliente || this.enMostrador;
     }
 
-    get nombreMesCalendario(): string {
-        const nombre = new Date(
-            this.anioCalendario,
-            this.mesCalendario,
-            1
-        ).toLocaleDateString('es', {
-            month: 'long',
-            year: 'numeric'
-        });
-
-        return nombre.charAt(0).toLocaleUpperCase('es') + nombre.slice(1);
-    }
-
-    // =====================================================
-    // GENERAR DÍAS DEL CALENDARIO
-    // =====================================================
-
-    get diasCalendario(): (number | null)[] {
-        const primerDia = new Date(
-            this.anioCalendario,
-            this.mesCalendario,
-            1
-        ).getDay();
-
-        // La semana comienza el lunes.
-        const espaciosIniciales = (primerDia + 6) % 7;
-
-        const cantidadDias = new Date(
-            this.anioCalendario,
-            this.mesCalendario + 1,
-            0
-        ).getDate();
-
-        return [
-            ...Array(espaciosIniciales).fill(null),
-            ...Array.from(
-                { length: cantidadDias },
-                (_, indice) => indice + 1
-            )
-        ];
-    }
-
-    obtenerFechaDia(dia: number): string {
-        return [
-            this.anioCalendario,
-            String(this.mesCalendario + 1).padStart(2, '0'),
-            String(dia).padStart(2, '0')
-        ].join('-');
-    }
-
-    // =====================================================
-    // DISPONIBILIDAD DE LOS DÍAS
-    // =====================================================
-
-    esDomingo(dia: number): boolean {
-        return new Date(
-            this.anioCalendario,
-            this.mesCalendario,
-            dia
-        ).getDay() === 0;
-    }
-
-    diaDeshabilitado(dia: number): boolean {
-        const fecha = new Date(
-            this.anioCalendario,
-            this.mesCalendario,
-            dia
-        );
-
-        const hoy = new Date();
-        hoy.setHours(0, 0, 0, 0);
-
-        return fecha < hoy || fecha.getDay() === 0;
-    }
-
-    // =====================================================
-    // SELECCIONAR FECHA
-    // =====================================================
-
-    seleccionarDia(dia: number): void {
-        if (this.diaDeshabilitado(dia)) {
-            return;
-        }
-
-        this.fechaSeleccionada = this.obtenerFechaDia(dia);
-
-        // Si cambia el día, se conserva la hora elegida.
-        this.actualizarFechaProgramada();
-
-        this.errorSolicitud = '';
-    }
-
-    // =====================================================
-    // NAVEGACIÓN DEL CALENDARIO
-    // =====================================================
-
-    mesAnterior(): void {
-        const anterior = new Date(
-            this.anioCalendario,
-            this.mesCalendario - 1,
-            1
-        );
-
-        const hoy = new Date();
-
-        const primerDiaMesActual = new Date(
-            hoy.getFullYear(),
-            hoy.getMonth(),
-            1
-        );
-
-        if (anterior < primerDiaMesActual) {
-            return;
-        }
-
-        this.mesCalendario = anterior.getMonth();
-        this.anioCalendario = anterior.getFullYear();
-    }
-
-    mesSiguiente(): void {
-        const siguiente = new Date(
-            this.anioCalendario,
-            this.mesCalendario + 1,
-            1
-        );
-
-        this.mesCalendario = siguiente.getMonth();
-        this.anioCalendario = siguiente.getFullYear();
-    }
-
-    // =====================================================
-    // ACTUALIZAR FECHA Y HORA
-    // =====================================================
-
-    actualizarFechaProgramada(): void {
-        this.fechaProgramada =
-            this.fechaSeleccionada && this.horaSeleccionada
-                ? `${this.fechaSeleccionada}T${this.horaSeleccionada}`
-                : '';
-
-        this.errorSolicitud = '';
+    proponerDestinatario(c: DatosCliente): void {
+        this.nombreDestinatario = this.validarNombre(`${c.nombre} ${c.apellidos}`.trim());
+        this.ciDestinatario = this.validarCarnet(c.ci);
+        this.telefonoDestinatario = this.validarTelefono(c.telefono);
+        this.direccionServicio = c.direccion;
     }
 
     // =====================================================
@@ -419,7 +257,8 @@ export class ServiciosComponent implements OnInit {
     cargarDatosDestinatario(): void {
         const usuario = this.usuarioActual;
 
-        if (!usuario) {
+        // En mostrador el destinatario sale del cliente elegido.
+        if (!usuario || this.enMostrador) {
             return;
         }
 
@@ -439,13 +278,6 @@ export class ServiciosComponent implements OnInit {
             usuario.cliente?.direccion ?? '';
 
         this.fechaProgramada = '';
-        this.fechaSeleccionada = '';
-        this.horaSeleccionada = '';
-
-        const hoy = new Date();
-
-        this.mesCalendario = hoy.getMonth();
-        this.anioCalendario = hoy.getFullYear();
     }
 
     // =====================================================
@@ -518,7 +350,7 @@ export class ServiciosComponent implements OnInit {
                         a.nombre.localeCompare(b.nombre, 'es')
                     );
 
-                if (this.esCliente) {
+                if (this.puedeSolicitar) {
                     this.cargarSeleccion();
                     this.sincronizarSeleccion();
                 } else {
@@ -681,26 +513,15 @@ export class ServiciosComponent implements OnInit {
     }
 
     obtenerCategoria(tipo: string): string {
-        const valor = this.normalizarTipo(tipo);
+        const etiquetas: Record<string, string> = {
+            poda: 'Poda',
+            mantenimiento: 'Mantenimiento',
+            siembra: 'Siembra',
+            diseno: 'Diseño',
+            entrega: 'Entrega'
+        };
 
-        switch (valor) {
-            case 'diseno':
-                return 'Diseño';
-
-            case 'jardineria':
-            case 'siembra':
-                return 'Jardinería';
-
-            case 'mantenimiento':
-            case 'poda':
-                return 'Mantenimiento';
-
-            case 'entrega':
-                return 'Entrega';
-
-            default:
-                return tipo || 'Servicio';
-        }
+        return etiquetas[this.normalizarTipo(tipo)] ?? (tipo || 'Servicio');
     }
 
     // =====================================================
@@ -858,7 +679,7 @@ export class ServiciosComponent implements OnInit {
     // =====================================================
 
     seleccionarServicio(servicio: Servicio): void {
-        if (!this.esCliente || this.solicitudEnviando) {
+        if (!this.puedeSolicitar || this.solicitudEnviando) {
             return;
         }
 
@@ -908,7 +729,7 @@ export class ServiciosComponent implements OnInit {
     // =====================================================
 
     abrirCarrito(): void {
-        if (!this.esCliente) {
+        if (!this.puedeSolicitar) {
             return;
         }
 
@@ -975,68 +796,43 @@ export class ServiciosComponent implements OnInit {
     }
 
     // =====================================================
-    // VALIDAR FECHA Y HORA
-    // =====================================================
-
-    fechaProgramadaValida(): boolean {
-        if (!this.fechaSeleccionada || !this.horaSeleccionada) {
-            return false;
-        }
-
-        // Comprobar el formato antes de construir la fecha.
-        if (
-            !/^\d{4}-\d{2}-\d{2}$/.test(this.fechaSeleccionada) ||
-            !/^\d{2}:\d{2}$/.test(this.horaSeleccionada)
-        ) {
-            return false;
-        }
-
-        const fecha = new Date(
-            `${this.fechaSeleccionada}T${this.horaSeleccionada}:00`
-        );
-
-        if (Number.isNaN(fecha.getTime())) {
-            return false;
-        }
-
-        // Evitar fechas normalizadas por JavaScript.
-        const [anio, mes, dia] = this.fechaSeleccionada
-            .split('-')
-            .map(Number);
-
-        if (
-            fecha.getFullYear() !== anio ||
-            fecha.getMonth() !== mes - 1 ||
-            fecha.getDate() !== dia
-        ) {
-            return false;
-        }
-
-        if (fecha.getDay() === 0) {
-            return false;
-        }
-
-        return fecha.getTime() > Date.now();
-    }
-
-    // =====================================================
     // VALIDAR FORMULARIO
     // =====================================================
 
-    formularioSolicitudValido(): boolean {
-        return (
-            this.esCliente &&
-            this.nombreValido() &&
-            this.carnetValido() &&
-            this.telefonoValido() &&
-            this.direccionServicio.trim().length > 0 &&
-            !!this.idServicioEntrega &&
-            !!this.municipioSeleccionado &&
-            !this.cargandoServiciosEntrega &&
-            !this.errorServiciosEntrega &&
-            this.fechaProgramadaValida() &&
-            this.serviciosSeleccionados.length > 0
-        );
+    private problemaFormulario(): string {
+        const cliente = this.enMostrador ? errorCliente(this.cliente) : '';
+
+        if (cliente) {
+            return cliente;
+        }
+
+        const fecha = errorAgenda(this.fechaProgramada);
+
+        if (fecha) {
+            return `Fecha del servicio: ${fecha}`;
+        }
+
+        if (!this.municipioSeleccionado) {
+            return 'Selecciona un municipio disponible.';
+        }
+
+        if (!this.nombreValido()) {
+            return 'Escribe el nombre y los apellidos de quien recibe el servicio.';
+        }
+
+        if (!this.carnetValido()) {
+            return 'El carné de identidad debe tener exactamente 11 dígitos.';
+        }
+
+        if (!this.telefonoValido()) {
+            return 'El teléfono debe tener exactamente 8 dígitos.';
+        }
+
+        if (this.direccionServicio.trim().length < 5) {
+            return 'Escribe la dirección donde se realizará el servicio.';
+        }
+
+        return '';
     }
 
     // =====================================================
@@ -1047,9 +843,9 @@ export class ServiciosComponent implements OnInit {
         this.mensajeSolicitud = '';
         this.errorSolicitud = '';
 
-        if (!this.esCliente) {
+        if (!this.puedeSolicitar) {
             this.errorSolicitud =
-                'Solo los clientes pueden realizar solicitudes.';
+                'No puedes registrar solicitudes con esta cuenta.';
             return;
         }
 
@@ -1063,9 +859,10 @@ export class ServiciosComponent implements OnInit {
             return;
         }
 
-        if (!this.formularioSolicitudValido()) {
-            this.errorSolicitud =
-                'Comprueba los datos: el nombre debe contener solo letras y espacios, el carné debe tener 11 dígitos, el teléfono debe tener 8 dígitos y debes seleccionar un lugar, una fecha y una hora válidos. No se permiten solicitudes para los domingos.';
+        const problema = this.problemaFormulario();
+
+        if (problema) {
+            this.errorSolicitud = problema;
             return;
         }
 
@@ -1086,7 +883,18 @@ export class ServiciosComponent implements OnInit {
                 this.direccionServicio.trim(),
 
             fecha_programada:
-                this.fechaProgramada
+                this.fechaProgramada,
+
+            ...(this.enMostrador && {
+                ...(this.cliente.id_usuario && { id_usuario: Number(this.cliente.id_usuario) }),
+                cliente: {
+                    nombre: this.cliente.nombre.trim(),
+                    apellidos: this.cliente.apellidos.trim(),
+                    ci: this.cliente.ci,
+                    telefono: this.cliente.telefono,
+                    direccion: this.cliente.direccion.trim()
+                }
+            })
         };
 
         const serviciosAEnviar = [...this.serviciosSeleccionados];
@@ -1115,12 +923,16 @@ export class ServiciosComponent implements OnInit {
                 this.idServicioEntrega = '';
 
                 this.fechaProgramada = '';
-                this.fechaSeleccionada = '';
-                this.horaSeleccionada = '';
 
                 this.errorSolicitud = '';
-                this.mensajeSolicitud =
-                    '¡Tus solicitudes se han enviado correctamente!';
+                this.mensajeSolicitud = this.enMostrador
+                    ? 'La solicitud se registró correctamente.'
+                    : '¡Tus solicitudes se han enviado correctamente!';
+
+                if (this.enMostrador) {
+                    this.cliente = clienteVacio();
+                    this.proponerDestinatario(this.cliente);
+                }
 
                 // Se mantiene abierto el panel para que el cliente
                 // pueda ver el mensaje de confirmación.
@@ -1149,7 +961,7 @@ export class ServiciosComponent implements OnInit {
     reintentarCarga(): void {
         this.cargarServicios();
 
-        if (this.esCliente) {
+        if (this.puedeSolicitar) {
             this.cargarServiciosEntrega();
         }
     }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService, rutaInicial } from '../../../core/auth/auth.service';
 
 @Component({
     selector: 'app-login',
@@ -52,29 +52,16 @@ export class LoginComponent {
 
                 this.cargando = false;
 
-                // Obtener el rol del usuario autenticado.
-                const rol = respuesta.usuario.rol;
+                const destino = rutaInicial(respuesta.usuario);
+
+                if (destino === '/') {
+                    this.error = 'No se reconoce el rol de este usuario.';
+                    this.authService.cerrarSesion();
+                    return;
+                }
 
                 // Redirigir a la primera opción del menú.
-                switch (rol) {
-
-                    case 'cliente':
-                        this.router.navigate(['/tienda']);
-                        break;
-
-                    case 'administrador':
-                        this.router.navigate(['/admin/productos']);
-                        break;
-
-                    case 'trabajador':
-                        this.router.navigate(['/trabajador/solicitudes']);
-                        break;
-
-                    default:
-                        this.error = 'No se reconoce el rol de este usuario.';
-                        this.authService.cerrarSesion();
-                        break;
-                }
+                this.router.navigate([destino]);
             },
 
             error: (err: HttpErrorResponse) => {
